@@ -13,3 +13,4 @@
 *.ttf binary
 *.npy binary
 *.parquet binary
+*.docx binary

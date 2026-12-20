@@ -55,8 +55,8 @@ def h1():
         return None
     return table("Nowcasting PortWatch tanker transits at the gate with the SAR count (H1).", "tab:h1", "lrrrrr",
                  "Sample & Forecasts & OOS $R^2$ & Clark-West $t$ & $p$ (one-sided) & Spearman, same day", rows,
-                 "Target: mean PortWatch tanker transits over days $d+1$ to $d+7$. Benchmark: OLS on their mean "
-                 "over the 7 days to $d$. Challenger: the same plus the SAR log rate on day $d$. Expanding window, "
+                 "The target is mean PortWatch tanker transits over days $d+1$ to $d+7$, the benchmark is OLS on their "
+                 "mean over the 7 days to $d$, and the challenger adds the SAR log rate on day $d$. Expanding window, "
                  "fitted only on rows whose target was known by day $d$.")
 
 
@@ -85,9 +85,9 @@ def h3():
     # Ten columns do not fit the text width at \small.
     return table("Local projections of five outcomes on the gate flow surprise (H3).", "tab:h3", cols, head, rows,
                  "Response over $h$ trading days to a one standard deviation flow surprise. Newey-West errors "
-                 "with $h+5$ lags. RW $p$: Romano-Wolf stepdown over all 20 tests, 2,000 stationary bootstrap "
+                 "with $h+5$ lags. RW $p$ is the Romano-Wolf stepdown over all 20 tests with 2,000 stationary bootstrap "
                  "draws, one-sided against $\\beta_h<0$ for the first four outcomes and two-sided for tankers. "
-                 "LA $p$: the same test with White errors after adding 5 lags of the surprise and every control "
+                 "LA $p$ is the same test with White errors after adding 5 lags of the surprise and every control "
                  "(Montiel Olea and Plagborg-M{\\o}ller). $^{*}$ survives at 5\\% family-wise.",
                  size="\\footnotesize\\setlength{\\tabcolsep}{4.5pt}")
 
@@ -133,15 +133,15 @@ def h2():
     if not r:
         return None
     a = r["a3"]
-    rows = [["Registered: 2026 against 2019 to 2025", f"{r['cal_share']:.3f}", f"{r['hold_share']:.3f}",
+    rows = [["Registered, 2026 against 2019 to 2025", f"{r['cal_share']:.3f}", f"{r['hold_share']:.3f}",
              f"{r['diff']:+.3f}", pv(r['p_one_sided'])],
-            ["A3: gate change from 2025 minus Malacca's", f"{r['cal_share_by_year']['2025']:.3f}",
+            ["A3, gate change from 2025 minus Malacca's", f"{r['cal_share_by_year']['2025']:.3f}",
              f"{r['hold_share']:.3f}", f"{a['diff']:+.3f}", pv(a['p_one_sided'])]]
     return table("Share of SAR detections at the gate with no AIS match (H2).", "tab:h2", "lrrrr",
                  "Test & Before & 2026 & Difference & $p$ (one-sided)", rows,
                  f"Daily share of Global Fishing Watch SAR detections in the gate box that GFW could not match to an AIS "
-                 f"track, averaged over days with any detection: {r['cal_days']} days in calibration, {r['hold_days']} in "
-                 f"2026. Block bootstrap with {r['draws']} draws and blocks of {r['block']} days. The A3 difference is the "
+                 f"track, averaged over the {r['cal_days']} days in calibration and {r['hold_days']} in 2026 with any "
+                 f"detection. Block bootstrap with {r['draws']} draws and blocks of {r['block']} days. The A3 difference is the "
                  f"gate's change from 2025 to 2026 minus Malacca's over the same years.")
 
 

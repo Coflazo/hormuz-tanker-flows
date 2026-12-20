@@ -22,10 +22,9 @@
 Does free satellite radar over the Strait of Hormuz tell an oil desk anything the market does not already know? We
 count large ships in every Sentinel-1 image of six boxes since 2017 with a constant false alarm rate detector written
 in C++, turn the counts into a daily flow index with a local level model, and test five hypotheses that we registered
-before opening 2026, the year of the war and the closure, as a holdout. The radar sees the traffic and sees past AIS:
-its count followed PortWatch transits in calibration, and the share of Global Fishing Watch radar detections at the
+before opening 2026, the year of the war and the closure, as a holdout. The radar sees the traffic and sees past AIS. Its count followed PortWatch transits in calibration, and the share of Global Fishing Watch radar detections at the
 gate with no AIS match rose from 0.335 before the war to 0.605 in 2026 ($p < 0.001$), with no such rise at Malacca.
-Prices did not follow the count: in the holdout not one of the 20 local projections of Brent, the Dated Brent
+Prices did not follow the count. In the holdout not one of the 20 local projections of Brent, the Dated Brent
 spread, OVX, the petrol crack and tanker equities survives the Romano-Wolf correction. The nowcast of transits also
 loses to its benchmark, and the trading rule we registered has a Sharpe ratio of $-0.35$. In a closure that everyone can see, the
 satellite pass arrives after the news.
@@ -39,8 +38,8 @@ Strait of Hormuz \sep Sentinel-1 \sep synthetic aperture radar \sep oil prices \
 
 \begin{keypoints}
   \item{} The radar count at the gate halved when the war began while AIS transits fell by 96\%, and the unmatched
-  share of radar detections went from 0.335 to 0.605: most of what still moved was dark.
-  \item{} No registered price test survives in 2026: 0 of 20 local projections, a negative out-of-sample $R^2$ for the
+  share of radar detections went from 0.335 to 0.605, so most of what still moved was dark.
+  \item{} No registered price test survives in 2026, with 0 of 20 local projections passing, a negative out-of-sample $R^2$ for the
   nowcast and a Sharpe ratio of $-0.35$ for the trading rule.
   \item{} Our filter, fitted on years of steady traffic, needed months to learn the closure, and by then its surprise only
   repeated what Brent had taken in during the first days of March.
@@ -50,7 +49,7 @@ Strait of Hormuz \sep Sentinel-1 \sep synthetic aperture radar \sep oil prices \
 We went in with the idea that radar could see the tankers in the strait before prices did, because Sentinel-1
 images the gate every few days whatever the weather and whether or not a ship broadcasts its position. Half of that
 held. The radar count followed PortWatch transits in calibration and added to a nowcast of them, and in 2026 it kept
-seeing ships after AIS had all but gone quiet: the count at the gate fell from 8.8 detections per imaged day over 2019
+seeing ships after AIS had all but gone quiet. The count at the gate fell from 8.8 detections per imaged day over 2019
 to 2025 to 4.1 from March to December, while PortWatch transits fell from 50.2 a day to 2.15. The
 gap is dark traffic, since the share of radar detections with no AIS match rose from a third to three fifths (H2).
 
@@ -181,7 +180,7 @@ filters below line up from one scene to the next.
 
 Our detector for the bright patches is a \textbf{constant false alarm rate} (CFAR) test \parencite{eldarymli2013}.
 It compares each water pixel with the sea clutter in a ring around it, and calls the pixel a target when its
-backscatter $x$ is far above that clutter:
+backscatter $x$ is far above that clutter, which we write as
 \begin{equation}
   x > \mu + k\,\sigma ,
 \end{equation}
@@ -195,12 +194,12 @@ and works from summed-area tables, so each pixel costs the same few operations w
 Not every bright patch is a moving tanker. Oil platforms, buoys and piers come back just as bright and never move,
 so we split each box into 100 m cells and drop every cell that lights up in at least 30\% of calibration scenes. We
 then keep only detections of at least 230 m. We chose that cut in calibration (amendment A2), where
-every cut from 80 to 230 m followed PortWatch tanker transits about as well as the others, with Spearman correlations
+every cut from 80 to 230 m followed PortWatch tanker transits about equally well, with Spearman correlations
 from 0.10 to 0.14, and we took the longest.
 
 For each box and day we add up the detections $y_t$ and the share of the box the images covered, which we call the
 \textbf{exposure} $e_t$, and work with the log rate $z_t = \log\{(y_t + 0.5)/e_t\}$. The 0.5 keeps a day with no
-ships finite. We then treat $z_t$ as a \textbf{local level} model \parencite{harvey1990,durbin2012}:
+ships finite. We then treat $z_t$ as a \textbf{local level} model \parencite{harvey1990,durbin2012},
 \begin{equation}
   z_t = \mu_t + \varepsilon_t, \quad \varepsilon_t \sim N(0, h), \qquad
   \mu_{t+1} = \mu_t + \eta_t, \quad \eta_t \sim N(0, q),
@@ -209,7 +208,7 @@ where $\mu_t$ is the underlying traffic level, $h$ the noise of a single image a
 The level moves one step per calendar day, so a gap of $g$ days between images widens the forecast by $g\,q$. We fit
 $q$ and $h$ by maximum likelihood on calibration days only. In the gate this gives $q = 1.2 \times 10^{-5}$ against
 $h = 0.22$, so a single image moves the level very little. The \textbf{flow surprise} is the standardised
-one-step-ahead forecast error of this filter: how far today's image falls from what the earlier images led us to
+one-step-ahead forecast error of this filter, or how far today's image falls from what the earlier images led us to
 expect. It is the signal behind H3 and H5 (Figure~\ref{fig:pipeline}).
 
 As a second detector we run the Faster R-CNN \parencite{ren2017} that the Allen Institute for AI (AI2) trained on
@@ -299,7 +298,7 @@ run a local projection \parencite{jorda2005},
   y_{t+h} - y_{t-1} = \alpha_h + \beta_h\, s_t + \gamma_h^{\top} x_t + u_{t+h},
 \end{equation}
 where $s_t$ is the flow surprise that becomes known on day $t$, set to zero on days without a new image, and $x_t$
-holds five lags of the outcome and the controls of the pre-registration: the change in the geopolitical risk index of
+holds five lags of the outcome and the registered controls, which are the change in the geopolitical risk index of
 \textcite{caldara2022}, the change in OVX, the level of Dated minus front, the dollar index return and the change in
 the US 10-year yield. A drop in tanker traffic should raise Brent, Dated minus front, OVX and the petrol crack, so for
 these four outcomes we test $\beta_h < 0$, and for the tanker equity basket we test both ways. Five outcomes at four
@@ -311,8 +310,7 @@ such a result is the main finding.
 No test survives. The smallest Romano-Wolf $p$ in the holdout is 0.83, the lag-augmented $p$ values and the block
 permutation give the same answer, and the holdout estimates in Figure~\ref{fig:irf} sit on both sides of zero with
 bands far wider than in calibration (Table~\ref{tab:h3}). The OVX estimates at 10 and 20 days even have $t$ statistics
-above 2 with the wrong sign. By the rule we wrote down in advance this is the main finding of the paper: in 2026 a flow
-surprise at the gate told us nothing about Brent, the Dated minus front spread, OVX, the petrol crack or tanker
+above 2 with the wrong sign. By the rule we wrote down in advance this is the main finding of the paper, that in 2026 a flow surprise at the gate told us nothing about Brent, the Dated minus front spread, OVX, the petrol crack or tanker
 equities over the next month that the controls did not already carry.
 
 Figure~\ref{fig:flow} shows why. The local level was fitted on seven years of steady traffic, where the drift variance $q$ came out
@@ -325,9 +323,7 @@ had taken in during the first days of March.
   \caption{Local projection estimates of $\beta_h$ with 95\% Newey-West bands, calibration and holdout.}\label{fig:irf}\end{figure}}
 
 \subsection{Can it be traded? (H5)}
-A desk can only use the surprise if it pays after costs. The rule was fixed in the pre-registration: at the close of
-the day a surprise arrives, go long front-month Brent if it is below $-1$ and short if it is above $+1$, hold for five
-trading days without stacking, and pay 3 basis points a side plus a second round trip whenever a held position
+A desk can only use the surprise if it pays after costs. We fixed the rule in the pre-registration. At the close of the day a surprise arrives it goes long front-month Brent if the surprise is below $-1$ and short if it is above $+1$, holds for five trading days without stacking, and pays 3 basis points a side plus a second round trip whenever a held position
 crosses a roll. We report the Sharpe ratio, the deflated Sharpe ratio of \textcite{bailey2014} with every rule we ever
 ran counted as a trial, the SPA test of \textcite{hansen2005} against zero and against buy and hold, and the largest
 drawdown.
@@ -399,7 +395,7 @@ opened, and Table~\ref{tab:data} the raw files behind every number, with where a
     WTI futures series on 5 April 2024 \\
     A2 & Index fitted from 2019 on, 230 m length cut, a Sentinel-1A only index, history channels for AI2, no level lags
     when the spread is the outcome & What the calibration runs of H1, H3 and H5 showed \\
-    A3 & A second H2 test: the gate's change from 2025 to 2026 minus Malacca's & The unmatched share falls in both
+    A3 & A second H2 test, on the gate's change from 2025 to 2026 minus Malacca's & The unmatched share falls in both
     boxes as GFW matches more ships \\
     A4 & Holdout opened for CFAR first, AI2 added later with its settings fixed in code & The AI2 run had to restart
     after the laptop ran out of memory \\
@@ -459,13 +455,10 @@ If the number of ships $y$ in an image were Poisson with mean $\mu$, the delta m
   \operatorname{Var}(\log y) \approx \Big(\frac{1}{\mu}\Big)^{2} \operatorname{Var}(y) = \frac{1}{\mu} .
 \end{equation}
 The gate averaged 8.82 detections an image day over 2019 to 2025, so counting noise alone would put the image noise
-near $1/8.82 = 0.11$. Maximum likelihood put $h$ at 0.22, about twice that. The counts are overdispersed: ships arrive
-in groups, and the detector adds misses and false alarms of its own.
+near $1/8.82 = 0.11$. Maximum likelihood put $h$ at 0.22, about twice that. The counts are overdispersed because ships arrive in groups and the detector adds misses and false alarms of its own.
 
 \subsection{The likelihood of the local level model}\label{app:ll}
-Run on the local level model, the Kalman filter gives a one-step forecast for each image day, with an error $v_t$
-and a variance $F_t$ that both depend on $q$ and $h$, and since each $v_t$ is normal given the past, the
-log-likelihood splits into one term per image day,
+On the local level model the Kalman filter gives a one-step forecast for each image day, with an error $v_t$ and a variance $F_t$ that both depend on $q$ and $h$. Each $v_t$ is normal given the past, so the log-likelihood splits into one term per image day,
 \begin{equation}
   \ell(q, h) = -\frac{1}{2}\sum_{t} \Big(\log 2\pi F_t + \frac{v_t^2}{F_t}\Big),
 \end{equation}
@@ -491,10 +484,10 @@ the surprise had mean $-1.18$ and standard deviation 2.39, against 0.05 and 1.00
 
 \subsection{One-sided tests and the wrong sign}\label{app:np}
 For a normal statistic $t$ with mean $\delta$, a null $\delta = 0$ and alternatives $\delta < 0$, the Neyman-Pearson
-lemma gives the same most powerful test for every $\delta < 0$: reject when $t < -1.645$ at the 5\% level. The
+lemma gives the same most powerful test for every $\delta < 0$, which rejects when $t < -1.645$ at the 5\% level. The
 registered H3 alternative is that a drop in traffic raises Brent, the Dated spread, OVX and the crack, so
 $\beta_h < 0$ for those four. The OVX estimates at 10 and 20 days have $t = 2.16$ and $2.53$, large but positive,
-and the registered one-sided test gives them $p$ values near 1. They count against our hypothesis, not for it. The
+and the registered one-sided test gives them $p$ values near 1. They count against our hypothesis. The
 Clark-West test of H1 is one-sided for the same reason, since only a lower forecast error counts in its favour.
 
 \subsection{Wald and likelihood ratio tests for H4}\label{app:wald}
