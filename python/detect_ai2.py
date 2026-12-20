@@ -223,7 +223,7 @@ def main():
         for r in prev[prev.status == "ok"].itertuples():
             ok.setdefault((r.aoi, r.relative_orbit), []).append((r.datetime, r.scene_id))
             done.add((r.aoi, r.scene_id))
-    idx = idx[[(a, s) not in done for a, s in zip(idx.aoi, idx.id)] & (idx.datetime >= pd.Timestamp(args.since, tz="UTC"))]
+    idx = idx[np.array([(a, s) not in done for a, s in zip(idx.aoi, idx.id)]) & (idx.datetime >= pd.Timestamp(args.since, tz="UTC"))]
     if args.ids:
         idx = idx[idx.id.isin(args.ids)]
     idx = idx.sort_values(["aoi", "datetime"])
