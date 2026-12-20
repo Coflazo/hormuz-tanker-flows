@@ -135,6 +135,7 @@ def main():
                 "draws": DRAWS, "block": BLOCK, "seed": SEED}
         if a.aoi != CONTROL:
             ctl_hold = daily(tok, CONTROL, [int(HOLDOUT[0][:4])])
+            ctl_hold = ctl_hold[ctl_hold.index <= pd.Timestamp(CUTOFF)]
             d, p = did(yr(cal, y1), hold.share.to_numpy(), yr(ctl, y1), ctl_hold.share.to_numpy())
             res["a3"] = {"years": [y1, y1 + 1], "control": CONTROL, "diff": float(d), "p_one_sided": p}
     (RESULTS / f"h2_{a.sample}_{a.aoi}.json").write_text(json.dumps(res, indent=2, default=str))

@@ -47,8 +47,8 @@ def h1():
                          f"{r['spearman_matched']:.2f}"])
     if not rows:
         return None
-    return table("[Caption.]", "tab:h1", "lrrrrr",
-                 "Sample & Forecasts & OOS $R^2$ & Clark--West $t$ & $p$ (one-sided) & Spearman, same day", rows,
+    return table("Nowcasting PortWatch tanker transits at the gate with the SAR count (H1).", "tab:h1", "lrrrrr",
+                 "Sample & Forecasts & OOS $R^2$ & Clark-West $t$ & $p$ (one-sided) & Spearman, same day", rows,
                  "Target: mean PortWatch tanker transits over days $d+1$ to $d+7$. Benchmark: OLS on their mean "
                  "over the 7 days to $d$. Challenger: the same plus the SAR log rate on day $d$. Expanding window, "
                  "fitted only on rows whose target was known by day $d$.")
@@ -74,11 +74,11 @@ def h3():
     cols, head = "lrrrrr", "Outcome & $h$ & " + sub
     if hold is not None:
         cols += "rrrr"
-        head = ("& & \\multicolumn{4}{c}{Calibration 2019--2025} & \\multicolumn{4}{c}{Holdout 2026} \\\\\n"
+        head = ("& & \\multicolumn{4}{c}{Calibration 2019 to 2025} & \\multicolumn{4}{c}{Holdout 2026} \\\\\n"
                 "    \\cmidrule(lr){3-6}\\cmidrule(lr){7-10}\n    " + head + " & " + sub)
-    return table("[Caption.]", "tab:h3", cols, head, rows,
-                 "Response over $h$ trading days to a one standard deviation flow surprise. Newey--West errors "
-                 "with $h+5$ lags. RW $p$: Romano--Wolf stepdown over all 20 tests, 2,000 stationary bootstrap "
+    return table("Local projections of five outcomes on the gate flow surprise (H3).", "tab:h3", cols, head, rows,
+                 "Response over $h$ trading days to a one standard deviation flow surprise. Newey-West errors "
+                 "with $h+5$ lags. RW $p$: Romano-Wolf stepdown over all 20 tests, 2,000 stationary bootstrap "
                  "draws, one-sided against $\\beta_h<0$ for the first four outcomes and two-sided for tankers. "
                  "LA $p$: the same test with White errors after adding 5 lags of the surprise and every control "
                  "(Montiel Olea and Plagborg-M{\\o}ller). $^{*}$ survives at 5\\% family-wise.")
@@ -95,7 +95,7 @@ def h5():
         return None
     tags = [t for t in res if res[t]]
     rows = [[name] + [fmt.format(res[t][k]) for t in tags] for k, name, fmt in cols]
-    return table("[Caption.]", "tab:h5", "l" + "r" * len(tags), " & ".join(["Metric"] + [t.title() for t in tags]),
+    return table("The pre-registered trading rule on Brent (H5).", "tab:h5", "l" + "r" * len(tags), " & ".join(["Metric"] + [t.title() for t in tags]),
                  rows, "Long Brent below $-1$, short above $+1$, held 5 days, 3 bp a side plus a round trip at "
                  "each roll. Deflated Sharpe counts every rule in results/trials.csv.")
 
@@ -109,15 +109,83 @@ def h4():
             ("theta_neg", "$\\theta^{-}$, pump below long run"), ("se_theta_neg", "\\quad s.e."),
             ("wald_equal_adjustment_p", "Wald $p$, $\\theta^{+}=\\theta^{-}$"),
             ("cum_pass_through_pos", "Pass-through, Brent up"), ("cum_pass_through_neg", "Pass-through, Brent down"),
-            ("wald_equal_pass_through_p", "Wald $p$, equal pass-through"), ("engle_granger_p", "Engle--Granger $p$"),
+            ("wald_equal_pass_through_p", "Wald $p$, equal pass-through"), ("engle_granger_p", "Engle-Granger $p$"),
             ("r2", "$R^2$"), ("n", "Weeks")]
 
     def get(d, k):
         v = d.get(k)
         return "" if v is None else (f"{v}" if isinstance(v, int) else f"{v:.3f}")
     rows = [[name] + [get(v, k) for v in res.values()] for k, name in keys]
-    return table("[Caption.]", "tab:h4", "l" + "r" * len(res), " & ".join(["", *res]), rows,
+    return table("Asymmetric pass-through from Brent to Dutch petrol before tax (H4).", "tab:h4", "l" + "r" * len(res), " & ".join(["", *res]), rows,
                  "Netherlands Euro-super 95 before tax on Brent in euros, weekly, asymmetric error correction.")
+
+
+def h2():
+    r = j("h2_holdout_gate.json")
+    if not r:
+        return None
+    a = r["a3"]
+    rows = [["Registered: 2026 against 2019 to 2025", f"{r['cal_share']:.3f}", f"{r['hold_share']:.3f}",
+             f"{r['diff']:+.3f}", f"{r['p_one_sided']:.3f}"],
+            ["A3: gate change from 2025 minus Malacca's", f"{r['cal_share_by_year']['2025']:.3f}",
+             f"{r['hold_share']:.3f}", f"{a['diff']:+.3f}", f"{a['p_one_sided']:.3f}"]]
+    return table("Share of SAR detections at the gate with no AIS match (H2).", "tab:h2", "lrrrr",
+                 "Test & Before & 2026 & Difference & $p$ (one-sided)", rows,
+                 f"Daily share of Global Fishing Watch SAR detections in the gate box that GFW could not match to an AIS "
+                 f"track, averaged over days with any detection: {r['cal_days']} days in calibration, {r['hold_days']} in "
+                 f"2026. Block bootstrap with {r['draws']} draws and blocks of {r['block']} days. The A3 difference is the "
+                 f"gate's change from 2025 to 2026 minus Malacca's over the same years.")
+
+
+def robustness():
+    def h1(tag, box, v=""):
+        r = j(f"h1_{tag}_{box}{v}.json")
+        return f"$R^2 = {r['oos_r2']:.3f}$, $p = {r['cw_p_one_sided']:.3f}$" if r else ""
+
+    def h3(tag, name):
+        r = c(f"h3_{tag}_{name}.csv")
+        return f"{int((r.p_romano_wolf < 0.05).sum())} of {len(r)}, min $p = {r.p_romano_wolf.min():.2f}$" if r is not None else ""
+
+    def perm(tag):
+        r = c(f"h3_{tag}_gate.csv")
+        return f"{int((r.p_block_perm < 0.05).sum())} of {len(r)} below 0.05" if r is not None else ""
+
+    def brk():
+        r = c("h3_calibration_gate.csv")
+        return f"{int(r.break_5pct.sum())} of {len(r)}" if r is not None and "break_5pct" in r else ""
+
+    def h2(tag, key):
+        r = j(f"h2_{tag}_gate.json")
+        if not r:
+            return ""
+        if key == "registered":
+            return f"${r['hold_share'] - r['cal_share']:+.3f}$, $p = {r['p_one_sided']:.3f}$" if "hold_share" in r else ""
+        a = r.get("a3") if tag == "holdout" else r.get("a3_check")
+        return f"${a['diff']:+.3f}$, $p = {a['p_one_sided']:.2f}$" if a else ""
+
+    tests = [
+        ("H1, Malacca placebo", lambda s: h1(s, "malacca")),
+        ("H1, Sentinel-1A only", lambda s: h1(s, "gate", "_s1a")),
+        ("H1, AI2 detector", lambda s: h1(s, "gate", "_ai2")),
+        ("H2, dark share against calibration", lambda s: h2(s, "registered")),
+        ("H2, gate change minus Malacca (A3)", lambda s: h2(s, "a3")),
+        ("H3, Malacca placebo", lambda s: h3(s, "malacca")),
+        ("H3, no roll days", lambda s: h3(f"{s}_noroll", "gate")),
+        ("H3, Sentinel-1A only", lambda s: h3(s, "gate_s1a")),
+        ("H3, AI2 detector", lambda s: h3(s, "gate_ai2")),
+        ("H3, WTI C1 to C4 up to April 2024", lambda s: h3(f"{s}_wticheck", "gate") if s == "calibration" else ""),
+        ("H3, block permutation", perm),
+        ("H3, sup-Wald break at 5\\%", lambda s: brk() if s == "calibration" else ""),
+    ]
+    rows = [[name, f("calibration"), f("holdout")] for name, f in tests]
+    rows = [r for r in rows if r[1] or r[2]]
+    if not rows:
+        return None
+    return table("Placebos, detector swaps and the H2 dark share.", "tab:robust", "lll",
+                 "Test & Calibration 2019 to 2025 & Holdout 2026", rows,
+                 "H1 cells give the out-of-sample $R^2$ and the one-sided Clark-West $p$. H3 cells count the tests "
+                 "that survive Romano-Wolf at 5\\% and give the smallest Romano-Wolf $p$. In calibration the A3 "
+                 "row compares 2025 with 2024. An empty cell is a run that does not exist for that sample.")
 
 
 def data():
@@ -131,7 +199,7 @@ def data():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in ["h1", "h3", "h4", "h5", "data"]:
+    for name in ["h1", "h2", "h3", "h4", "h5", "robustness", "data"]:
         tex = globals()[name]()
         if tex:
             (OUT / f"{name}.tex").write_text(tex, encoding="utf-8")

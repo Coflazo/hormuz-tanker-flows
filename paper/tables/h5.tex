@@ -1,0 +1,23 @@
+\begin{table}[H]
+  \centering\small
+  \caption{The pre-registered trading rule on Brent (H5).}\label{tab:h5}
+  \begin{threeparttable}
+  \begin{tabular}{lr}
+    \toprule
+    Metric & Calibration \\
+    \midrule
+    Sharpe, annual & $0.54$ \\
+    Deflated Sharpe prob. & $0.93$ \\
+    Trades & $144$ \\
+    Total log return & $0.891$ \\
+    Max drawdown & $0.325$ \\
+    SPA $p$ vs zero & $0.074$ \\
+    SPA $p$ vs buy and hold & $0.331$ \\
+    Buy and hold Sharpe & $0.14$ \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}\footnotesize
+    \item[] Long Brent below $-1$, short above $+1$, held 5 days, 3 bp a side plus a round trip at each roll. Deflated Sharpe counts every rule in results/trials.csv.
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}

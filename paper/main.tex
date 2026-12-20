@@ -1,6 +1,5 @@
 % Hormuz monthly paper, set in Elsevier's elsarticle class. Build from this folder: latexmk -lualatex main.tex
-% Everything in [square brackets] is yours to write. Figures and tables come from the code and fill in by themselves
-% once the scripts have run; until then a grey box marks the spot.
+% Figures and tables come from the code and fill in once the scripts have run. Until then a grey box marks the spot.
 \documentclass[1p,authoryear,nonatbib]{elsarticle}
 \usepackage{prometheus-els}
 \addbibresource{references.bib}
@@ -24,8 +23,8 @@
 \end{abstract}
 
 \begin{keyword}
-[Strait of Hormuz \sep Sentinel-1 \sep synthetic aperture radar \sep oil prices \sep nowcasting \sep local projections]
-\JEL [Q41 \sep Q47 \sep G13 \sep C53]
+Strait of Hormuz \sep Sentinel-1 \sep synthetic aperture radar \sep oil prices \sep nowcasting \sep local projections
+\JEL Q41 \sep Q47 \sep G13 \sep C53
 \end{keyword}
 \end{frontmatter}
 
@@ -39,13 +38,54 @@
 [One page at most.]
 
 \section{Market fundamentals}
-[The war, the closure and what replaced Hormuz barrels.]
+\label{sec:market}
+We take the size of the shock from the IEA and from our own data (Table~\ref{tab:shock}). The war began on
+28 February 2026, and in the IEA's numbers the flow through the strait fell to about a seventh of its old 20 million
+barrels a day (mb/d) over the spring and had not reached half of it by August \parencite{iea2026june,iea2026sep}. The
+member countries of the International Energy Agency (IEA) answered on 11 March with the largest stock release they
+had ever agreed, and Saudi Arabia and the United Arab Emirates pushed crude around the strait through their pipelines
+to Yanbu on the Red Sea and to Fujairah on the Gulf of Oman, until attacks on both routes in late summer cut what they
+could ship.
+
+In PortWatch, the IMF's count of ships through each chokepoint, the tankers all but vanish from Hormuz in March
+\parencite{cerdeiro2020,arslanalp2021}. PortWatch is built from the position reports ships send over the automatic
+identification system (AIS), so a ship that switches its transponder off drops out of it, and \textcite{paolo2024}
+put the share of transport and energy vessel activity that public tracking misses at 21 to 30\%. On a radar image the
+hull is there either way (Figure~\ref{fig:flow}). Brent moved with the
+flows. It gained 63\% in March, gave all of it back by early July, when a few more tankers were getting through, rose
+again once the bypass routes came under attack and closed the year 19\% above its level the day before the war.
+
+\begin{table}[H]
+  \centering\small
+  \caption{The shock in numbers.}\label{tab:shock}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+    \toprule
+    & Before the war & After 28 February 2026 \\
+    \midrule
+    Oil through Hormuz (mb/d) & about 20 & 2.7 in March to May, 7.6 in August \\
+    Exports lost by August (billion bbl) & & almost 2.8 \\
+    IEA stock release (million bbl) & & 400, agreed 11 March, 2.5 mb/d in May \\
+    Exports from Yanbu (mb/d) & 2 & more than 5 in early June \\
+    Habshan-Fujairah pipeline (mb/d) & & 1.8 \\
+    Yanbu plus Fujairah (mb/d) & 4.1 in February & 7.8 in June, 5.5 in August \\
+    Hormuz tanker transits a day, PortWatch & 50.2 (2019 to 2025), 37.0 (January and February) & at most 5.4 in any month from March \\
+    Front-month Brent (\$/bbl) & 72.48 on 27 February & 118.35 on 31 March, 71.57 on 1 July, 86.18 on 16 December \\
+    \bottomrule
+  \end{tabularx}
+  \source{\textcite{iea2026june,iea2026sep} for the first six rows. Own calculations from IMF PortWatch and Yahoo
+  Finance for the last two.}
+\end{table}
+
+We watch six boxes and not only the strait, since the bypass routes carried so much of the oil
+(Figure~\ref{fig:areas}). The gate box covers the traffic separation scheme in the narrows, Fujairah and Yanbu cover
+the two bypass outlets, and Ras Tanura and Kharg cover the terminals where Saudi and Iranian crude is loaded inside
+the Gulf. Malacca, far down the route to Asia, is our placebo, because the ships there should tell prices nothing
+about Hormuz.
 
 \begin{figure}[H]
   \centering
   \slot{figures/areas.pdf}{\includegraphics[width=\linewidth]{figures/areas.pdf}}
-  \caption{[Caption.]}
-  % Facts: six boxes from the pre-registration; Malacca is the placebo. Coastlines from Natural Earth (10 m).
+  \caption{The six boxes we watch, as fixed in the pre-registration. Malacca is the placebo.}
   \source{Natural Earth; box coordinates from the pre-registration.}
   \label{fig:areas}
 \end{figure}
@@ -53,28 +93,107 @@
 \begin{figure}[H]
   \centering
   \slot{figures/flow_portwatch.pdf}{\includegraphics[width=\linewidth]{figures/flow_portwatch.pdf}}
-  \caption{[Caption.]}
+  \caption{PortWatch tanker transits through Hormuz (top) and our radar count in the gate box (bottom), as the log
+    rate on each imaged day and the filtered level.}
   \source{IMF PortWatch; own Sentinel-1 counts.}
   \label{fig:flow}
 \end{figure}
 
 \section{Term structure}
 \subsection{Curve}
-[Dated Brent against the front future, amendment A1.]
+Dated Brent prices North Sea cargoes loading in the next ten days to a month, and the front ICE future settles on a
+later month, so Dated climbs above the front when prompt barrels get scarce. Over 2019 to 2025 that gap was small and
+rarely above \$3 a barrel, while in 2026 it spent a third of all trading days above \$5 and twice averaged over \$15
+for a month, in April and again in October (Table~\ref{tab:curve}, Figure~\ref{fig:curve}). Our first choice was the WTI curve, but EIA stopped its WTI futures series on 5 April 2024 and nothing free we could
+find carries it on. Amendment A1 put the Dated minus
+front spread in its place, which also sits closer to the Brent contract we trade, and up to that date we still run
+the WTI version as a check.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Curve, positioning and options in calibration and in 2026.}\label{tab:curve}
+  \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+    \toprule
+    & 2019 to 2025 & 2026 \\
+    \midrule
+    Dated minus front, median (\$/bbl) & 0.21 & \\
+    Dated minus front, 95th percentile (\$/bbl) & 3.06 & \\
+    Days with Dated minus front above \$5 & & 79 of 237 \\
+    Dated minus front, monthly mean in April and October (\$/bbl) & & 15.19 and 15.59 \\
+    Dated minus front, highest (\$/bbl) & 11.10 on 15 July 2022 & 33.26 on 2 October \\
+    Managed money net long, NYMEX Brent (\% of open interest) & $-16.6$ to 22.9 & 7.6 at most (20 January), 0.8 last \\
+    OVX & 36.2 mean in 2025, 78.9 high in 2022, 325.2 high in 2020 & 64.7 on 27 February, 120.9 on 11 March, 38.9 on 16 December \\
+    \bottomrule
+  \end{tabularx}
+  \source{Own calculations from EIA, Yahoo Finance, CFTC and Cboe data.}
+\end{table}
+
 \slot{figures/curve.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/curve.pdf}
-  \caption{[Caption.]}\source{EIA; ICE via Yahoo Finance.}\label{fig:curve}\end{figure}}
+  \caption{Front-month Brent (top) and Dated Brent minus the front future (bottom).}\source{EIA; ICE via Yahoo
+  Finance.}\label{fig:curve}\end{figure}}
 
 \subsection{Positioning}
-[CFTC managed money.]
+We checked whether hedge funds and other speculators bought into the rally, and they did not. CFTC only reports the NYMEX Brent last day future, which settles on ICE Brent, and there managed money was close to
+flat all year, with its biggest net long of 2026 in January, before the war (Table~\ref{tab:curve},
+Figure~\ref{fig:cot}).
 \slot{figures/cot.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/cot.pdf}
-  \caption{[Caption.]}\source{CFTC disaggregated Commitments of Traders.}\label{fig:cot}\end{figure}}
+  \caption{Managed money net long as a share of open interest, NYMEX Brent last day and WTI.}\source{CFTC
+  disaggregated Commitments of Traders.}\label{fig:cot}\end{figure}}
 
 \subsection{Optionality}
-[OVX.]
+Option prices tell a different story from the curve. OVX, which Cboe computes from options on the United States Oil Fund, went from 64.7 the day before the war to 120.9
+twelve days later. That is higher than its 2022 peak after Russia invaded Ukraine and far below April 2020, and by
+December the index had come back to its 2025 level while the strait was still shut (Table~\ref{tab:curve}). Since the fund holds WTI futures, it only picks up Brent risk through
+the close link between the two crudes.
 
 \section{Statistical overlay}
 \subsection{From radar images to a flow index}
-[How a ship becomes a count, and the count an index.]
+\label{sec:method}
+How does a tanker become a number? Sentinel-1 is a family of radar satellites (1A, and since 2025 also 1C and 1D)
+that image the strait every few days, by day or night and through cloud, because a synthetic aperture radar (SAR)
+sends out its own microwave pulse and records what comes back \parencite{torres2012}. A steel hull sends back far
+more energy than open water, so a ship shows up as a small bright patch on a dark sea (Figure~\ref{fig:sar}). We read
+every scene of each box from the Microsoft Planetary Computer at 20 m onto one fixed grid, so the land mask and the
+filters below line up from one scene to the next.
+
+Our detector for the bright patches is a \textbf{constant false alarm rate} (CFAR) test \parencite{eldarymli2013}.
+It compares each water pixel with the sea clutter in a ring around it, and calls the pixel a target when its
+backscatter $x$ is far above that clutter:
+\begin{equation}
+  x > \mu + k\,\sigma ,
+\end{equation}
+where $\mu$ and $\sigma$ are the mean and standard deviation of the ring and $k = 5$. We take the ring as a 49 by 49
+pixel window and leave out the central 21 by 21 pixels. A very large crude carrier (VLCC) is about 330 m long, and
+the gap keeps its hull out of its own clutter estimate. Pixels whose ring is more than half land or image edge are skipped, and
+neighbouring target pixels are merged into one detection with a length. The detector is written in C++ with OpenMP
+and works from summed-area tables, so each pixel costs the same few operations whatever the window size
+(Appendix~\ref{app:detector} lists the test).
+
+Not every bright patch is a moving tanker. Oil platforms, buoys and piers come back just as bright and never move,
+so we split each box into 100 m cells and drop every cell that lights up in at least 30\% of calibration scenes. We
+then keep only detections of at least 230 m. We chose that cut in calibration (amendment A2), where
+every cut from 80 to 230 m followed PortWatch tanker transits about as well as the others, with Spearman correlations
+from 0.10 to 0.14, and we took the longest.
+
+For each box and day we add up the detections $y_t$ and the share of the box the images covered, which we call the
+\textbf{exposure} $e_t$, and work with the log rate $z_t = \log\{(y_t + 0.5)/e_t\}$. The 0.5 keeps a day with no
+ships finite. We then treat $z_t$ as a \textbf{local level} model \parencite{harvey1990,durbin2012}:
+\begin{equation}
+  z_t = \mu_t + \varepsilon_t, \quad \varepsilon_t \sim N(0, h), \qquad
+  \mu_{t+1} = \mu_t + \eta_t, \quad \eta_t \sim N(0, q),
+\end{equation}
+where $\mu_t$ is the underlying traffic level, $h$ the noise of a single image and $q$ the daily drift of the level.
+The level moves one step per calendar day, so a gap of $g$ days between images widens the forecast by $g\,q$. We fit
+$q$ and $h$ by maximum likelihood on calibration days only. In the gate this gives $q = 1.2 \times 10^{-5}$ against
+$h = 0.22$, so a single image moves the level very little. The \textbf{flow surprise} is the standardised
+one-step-ahead forecast error of this filter: how far today's image falls from what the earlier images led us to
+expect. It is the signal behind H3 and H5 (Figure~\ref{fig:pipeline}).
+
+As a second detector we run the Faster R-CNN \parencite{ren2017} that the Allen Institute for AI (AI2) trained on
+the xView3 SAR data \parencite{paolo2022}, on the ground range detected (GRD) scenes at about 10 m. As in its
+training, it sees the two previous passes over the same orbit as extra channels, and its attribute head gives a hull
+length that we cut at the same 230 m (amendment A2). Both detectors feed the same filters, the same index and the
+same tests.
 
 \begin{figure}[H]
   \centering
@@ -99,41 +218,89 @@
     \draw[pcarrow] (sur) -- (h3);
     \draw[pcarrow] (sur.east) -- ++(4mm, 0) |- (h5.east);
   \end{tikzpicture}
-  \caption{[Caption.]}
+  \caption{From images to tests. Both detectors feed the same static and length filters, the same flow index and the
+    same pre-registered tests.}
   \label{fig:pipeline}
 \end{figure}
 
 \begin{figure}[H]
   \centering
   \slot{figures/sar_gate.pdf}{\includegraphics[width=\linewidth]{figures/sar_gate.pdf}}
-  \caption{[Caption.]}
-  % The two gate images come from one orbit track, so the radar sees the strait from the same angle; the panel titles
-  % carry the dates. VV backscatter runs from -26 to -2 dB and every raw CFAR hit is circled, before the static and
-  % length filters. The land mask comes from ESA WorldCover 2021.
+  \caption{Two Sentinel-1 images of the gate from the same orbit track, VV backscatter from $-26$ to $-2$ dB. Every
+    raw CFAR detection is circled, before the static and length filters. The panel titles give the dates and the
+    number of raw detections.}
   \source{Copernicus Sentinel-1 via Microsoft Planetary Computer; ESA WorldCover 2021; own CFAR detections.}
   \label{fig:sar}
 \end{figure}
 
 \slot{figures/lanes.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/lanes.pdf}
-  \caption{[Caption.]}\source{Copernicus Sentinel-1 via Microsoft Planetary Computer; own CFAR detections,
-  2017--2025, static targets removed.}\label{fig:lanes}\end{figure}}
+  \caption{CFAR detections per scene in each 100 m cell, on a log scale. The shipping lanes at the gate and at Malacca
+    come out of the radar alone, with no AIS input.}\source{Copernicus Sentinel-1 via Microsoft Planetary Computer; own CFAR detections,
+  2017 to 2025, static targets removed.}\label{fig:lanes}\end{figure}}
 
 \subsection{Does the count see the traffic? (H1)}
+Before asking anything of prices we check that the radar count follows real traffic. H1 forecasts the mean number of
+PortWatch tanker transits over the next seven days from their mean over the last seven, once with and once without
+the radar log rate of the day, refitting every day on an expanding window that only uses targets already known.
+The test asks whether the radar term lowers the squared forecast error, measured by the out-of-sample $R^2$ of
+\textcite{campbell2008},
+\begin{equation}
+  R^2_{\mathrm{OOS}} = 1 - \frac{\sum_d (y_d - \hat y_{d}^{\,\mathrm{SAR}})^2}{\sum_d (y_d - \hat y_{d}^{\,\mathrm{base}})^2},
+\end{equation}
+and tested one-sided with the adjusted mean squared error test of \textcite{clark2007}.
+
 [Result of H1.]
 \slot{tables/h1.tex}{\input{tables/h1.tex}}
 
+\subsection{Do dark ships show up? (H2)}
+Global Fishing Watch (GFW) runs a model of its own over Sentinel-1 and marks every ship it finds as matched to an
+AIS track or not \parencite{paolo2024}, so if tankers crossed the strait with their transponders off during the war,
+more of the gate detections should be unmatched in 2026 than before. We test that against the calibration mean with a
+block bootstrap, as registered, and with the second test of amendment A3, which takes the gate's change from 2025 to
+2026 minus Malacca's because the unmatched share fell in both boxes from 2019 to 2025.
+
+[Result of H2.]
+\slot{tables/h2.tex}{\input{tables/h2.tex}}
+
 \subsection{Do prices react? (H3)}
-[Result of H3, and what the null clause says if nothing survives.]
+H3 is the test the paper is built around. For each outcome $y$ and horizon $h \in \{1, 5, 10, 20\}$ trading days we
+run a local projection \parencite{jorda2005},
+\begin{equation}
+  y_{t+h} - y_{t-1} = \alpha_h + \beta_h\, s_t + \gamma_h^{\top} x_t + u_{t+h},
+\end{equation}
+where $s_t$ is the flow surprise that becomes known on day $t$, set to zero on days without a new image, and $x_t$
+holds five lags of the outcome and the controls of the pre-registration: the change in the geopolitical risk index of
+\textcite{caldara2022}, the change in OVX, the level of Dated minus front, the dollar index return and the change in
+the US 10-year yield. A drop in tanker traffic should raise Brent, Dated minus front, OVX and the petrol crack, so for
+these four outcomes we test $\beta_h < 0$, and for the tanker equity basket we test both ways. Five outcomes at four
+horizons make 20 tests, which we correct together with the Romano-Wolf stepdown \parencite{romano2005}, using
+Newey-West errors with $h + 5$ lags \parencite{newey1987} and the lag-augmented errors of \textcite{montielolea2021}
+as a second check. The pre-registration says that H3 fails if no test survives Romano-Wolf in the holdout, and that
+such a result is the main finding.
+
+[Result of H3.]
 \slot{tables/h3.tex}{\input{tables/h3.tex}}
 \slot{figures/irf.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/irf.pdf}
   \caption{[Caption.]}\label{fig:irf}\end{figure}}
 
 \subsection{Can it be traded? (H5)}
+A desk can only use the surprise if it pays after costs. The rule was fixed in the pre-registration: at the close of
+the day a surprise arrives, go long front-month Brent if it is below $-1$ and short if it is above $+1$, hold for five
+trading days without stacking, and pay 3 basis points a side plus a second round trip whenever a held position
+crosses a roll. We report the Sharpe ratio, the deflated Sharpe ratio of \textcite{bailey2014} with every rule we ever
+ran counted as a trial, the SPA test of \textcite{hansen2005} against zero and against buy and hold, and the largest
+drawdown.
+
 [Result of H5.]
 \slot{tables/h5.tex}{\input{tables/h5.tex}}
 
 \subsection{Petrol at the pump (H4)}
-[Pass-through result. This one does not use the satellite signal.]
+H4 does not use the satellite signal at all and is there as market context for the petrol leg. It asks whether Dutch
+pump prices before tax follow Brent up faster than down, the rockets and feathers pattern of \textcite{borenstein1997},
+with a weekly error correction model of Euro-super 95 on Brent in euros that has separate adjustment speeds above and
+below the long-run relation.
+
+[Result of H4.]
 \slot{tables/h4.tex}{\input{tables/h4.tex}}
 
 \subsection{Robustness}
@@ -146,23 +313,47 @@
 \appendix
 \section{Model, data and sources}
 \subsection{Pre-registration}
-[What was fixed before the data was opened, and amendment A1.]
+We wrote the hypotheses, tests and samples into \texttt{prereg/PREREGISTRATION.md} before we opened any outcome
+data, with calibration from 1 January 2019 to 31 December 2025 and the holdout from 1 January to 16 December 2026.
+A script opens the holdout once for each test and records the commit it ran on, and every trading rule we ever tried
+goes into \texttt{results/trials.csv}, which sets the trial count for the deflated Sharpe ratio
+\parencite{bailey2014}. Table~\ref{tab:amend} lists the four amendments, all of them written before the holdout was
+opened.
 
-\subsection{Detector}
-The CFAR test at the heart of the C++ core:
+\begin{table}[H]
+  \centering\small
+  \caption{Amendments to the pre-registration.}\label{tab:amend}
+  \begin{tabularx}{\linewidth}{l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+    \toprule
+    & What changed & Why \\
+    \midrule
+    A1 & Dated Brent minus the front Brent future replaces the WTI first against fourth month spread & EIA stopped its
+    WTI futures series on 5 April 2024 \\
+    A2 & Index fitted from 2019 on, 230 m length cut, a Sentinel-1A only index, history channels for AI2, no level lags
+    when the spread is the outcome & What the calibration runs of H1, H3 and H5 showed \\
+    A3 & A second H2 test: the gate's change from 2025 to 2026 minus Malacca's & The unmatched share falls in both
+    boxes as GFW matches more ships \\
+    A4 & Holdout opened for CFAR first, AI2 added later with its settings fixed in code & The AI2 run had to restart
+    after the laptop ran out of memory \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Detector}\label{app:detector}
+The CFAR test at the heart of the C++ core is in \texttt{cpp/src/cfar.cpp}.
 \lstinputlisting[language=C++,firstline=89,lastline=101,firstnumber=89]{../cpp/src/cfar.cpp}
 
-Romano--Wolf stepdown over the bootstrap draws:
+The Romano-Wolf stepdown over the bootstrap draws is in \texttt{cpp/src/inference.cpp}.
 \lstinputlisting[language=C++,firstline=110,lastline=137,firstnumber=110]{../cpp/src/inference.cpp}
 
 \subsection{Data}
 \slot{tables/data.tex}{\input{tables/data.tex}}
 
 \section*{Use of AI tools}
-% Proposed wording, see the results memo. Keep the part about code: AI wrote a large share of it.
-[To confirm: AI tools were used under the author's direction for proofreading, literature search, and writing and
-checking much of the analysis code. The research question, the pre-registered tests, the reading of the results and the
-conclusions are the author's own.]
+Claude, an AI assistant made by Anthropic, drafted this paper under the author's direction. AI tools also
+wrote and checked most of the analysis code, searched the literature and built the figures and tables. The author
+chose the research question, the contract and the paper date, approved the research plan, and made the open design
+choices put to him along the way.
 
 % Every verified entry is listed until the text cites what it uses. Delete this line then.
 \nocite{*}

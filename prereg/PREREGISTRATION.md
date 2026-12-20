@@ -93,3 +93,5 @@ From one calibration year to the next the gap moved by up to 0.085. We would not
 H2 says tanker detections. GFW gives no ship type when AIS did not match a detection, so both tests count every detection in the box. The matched ones do have a type, but if we kept only matched tankers the share would go up for no real reason.
 
 Tankers that carry Iranian crude to China pass through Malacca too, so the war could shift that box as well.
+
+**A4.** Added 20 Dec 2026, with the holdout still closed. The AI2 run over the gate images stopped when the laptop ran short of memory, and its restart finishes hours after the CFAR run. We open the holdout for the CFAR tests first and add the AI2 column once its run ends. Every AI2 setting is fixed in code at this commit: the two history passes, the 230 m cut from the CFAR spec, and a local level fitted on calibration days only. Nothing about the AI2 index changes after we have seen the CFAR holdout results.

@@ -1,0 +1,16 @@
+\begin{table}[H]
+  \centering\small
+  \caption{Nowcasting PortWatch tanker transits at the gate with the SAR count (H1).}\label{tab:h1}
+  \begin{threeparttable}
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Sample & Forecasts & OOS $R^2$ & Clark-West $t$ & $p$ (one-sided) & Spearman, same day \\
+    \midrule
+    Calibration & $579$ & $0.009$ & $2.24$ & $0.013$ & $0.14$ \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}\footnotesize
+    \item[] Target: mean PortWatch tanker transits over days $d+1$ to $d+7$. Benchmark: OLS on their mean over the 7 days to $d$. Challenger: the same plus the SAR log rate on day $d$. Expanding window, fitted only on rows whose target was known by day $d$.
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}

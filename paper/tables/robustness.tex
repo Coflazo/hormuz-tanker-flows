@@ -1,0 +1,24 @@
+\begin{table}[H]
+  \centering\small
+  \caption{Placebos, detector swaps and the H2 dark share.}\label{tab:robust}
+  \begin{threeparttable}
+  \begin{tabular}{lll}
+    \toprule
+    Test & Calibration 2019 to 2025 & Holdout 2026 \\
+    \midrule
+    H1, Malacca placebo & $R^2 = -0.005$, $p = 0.967$ &  \\
+    H1, Sentinel-1A only & $R^2 = 0.016$, $p = 0.002$ &  \\
+    H2, gate change minus Malacca (A3) & $-0.071$, $p = 1.00$ &  \\
+    H3, Malacca placebo & 0 of 20, min $p = 0.84$ &  \\
+    H3, no roll days & 0 of 20, min $p = 0.55$ &  \\
+    H3, Sentinel-1A only & 0 of 20, min $p = 0.69$ &  \\
+    H3, WTI C1 to C4 up to April 2024 & 0 of 20, min $p = 0.84$ &  \\
+    H3, block permutation & 1 of 20 below 0.05 &  \\
+    H3, sup-Wald break at 5\% & 0 of 20 &  \\
+    \bottomrule
+  \end{tabular}
+  \begin{tablenotes}\footnotesize
+    \item[] H1 cells give the out-of-sample $R^2$ and the one-sided Clark-West $p$. H3 cells count the tests that survive Romano-Wolf at 5\% and give the smallest Romano-Wolf $p$. In calibration the A3 row compares 2025 with 2024. An empty cell is a run that does not exist for that sample.
+  \end{tablenotes}
+  \end{threeparttable}
+\end{table}
