@@ -20,6 +20,13 @@ UA = {"User-Agent": "hormuz-tanker-flows-bibcheck/0.1"}
 MIN_RATIO = 0.85  # below this the title is probably a different paper, so a human looks at it
 
 
+
+def clean(bib):
+    """Crossref sends HTML in some titles and spells months out, and biber wants plain LaTeX and jan..dec."""
+    bib = re.sub(r"month=([A-Za-z]+)", lambda m: "month=" + m.group(1)[:3].lower(), bib)
+    bib = bib.replace("&amp;", r"\&")
+    return re.sub(r"</?i>", "", bib)  # Crossref italics land on whole subtitles, which is wrong for a title
+
 def get(url, accept=None):
     headers = dict(UA)
     if accept:
@@ -101,7 +108,7 @@ def main():
             bib, found, ident, abstract, r, status = "", "", row["id"], "", 0.0, "error: %s" % exc
         report.append({"key": row["key"], "status": status, "ratio": round(r, 3), "found_title": found, "id": ident})
         if status == "ok":
-            bibs.append(re.sub(r"month=([A-Za-z]+)", lambda m: "month=" + m.group(1)[:3].lower(), bib))  # biber only knows jan..dec
+            bibs.append(clean(bib))
             notes.append((row["key"], found, row["note"], abstract))
         print("%-18s %-16s %.2f %s" % (row["key"], status[:16], r, found[:70]), flush=True)
         time.sleep(0.3)  # stay polite with the free APIs

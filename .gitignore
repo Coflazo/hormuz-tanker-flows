@@ -22,3 +22,7 @@ keys/
 *.exp
 *.lib
 *.pyd.old
+external/
+paper/preview/
+paper/build.log
+paper/*.pdf

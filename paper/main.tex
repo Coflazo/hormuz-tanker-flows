@@ -1,0 +1,159 @@
+% Hormuz monthly paper. Build from this folder: latexmk -lualatex main.tex
+% Everything in [square brackets] is yours to write. Figures and tables come from the code and fill in by themselves
+% once the scripts have run; until then a grey box marks the spot.
+\documentclass{prometheus-paper}
+\addbibresource{references.bib}
+\addbibresource{refs_manual.bib}
+
+\newcommand{\slot}[2]{\IfFileExists{#1}{#2}{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\centering\small\color{pcwarm}
+  waiting for \texttt{\detokenize{#1}}}}\par}}
+
+\title{[Title]}
+\shorttitle{[Short title]}
+\author{Cagan Oflazoglu}
+\role{Analyst, Oil \& Gas}
+\date{16 December 2026}
+\factbox{\textbf{Contract} ICE Brent, front month \quad \textbf{Petrol leg} NYMEX RBOB \quad
+  \textbf{Data cutoff} close of 16 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+[Summary paragraph.]
+\end{abstract}
+
+\begin{keypoints}
+  \item{} [Key point]
+  \item{} [Key point]
+  \item{} [Key point]
+\end{keypoints}
+
+% Proposed wording, see the results memo. Keep the part about code: AI wrote a large share of it.
+\aidisclosure{[To confirm: AI tools were used under the author's direction for proofreading, literature search, and
+writing and checking much of the analysis code. The research question, the pre-registered tests, the reading of the
+results and the conclusions are the author's own.]}
+
+\section{Thesis and summary}
+[One page at most.]
+
+\section{Market fundamentals}
+[The war, the closure and what replaced Hormuz barrels.]
+
+\begin{figure}[H]
+  \centering
+  \slot{figures/areas.pdf}{\includegraphics[width=\linewidth]{figures/areas.pdf}}
+  \caption{[Caption.]}
+  % Facts: six boxes from the pre-registration; Malacca is the placebo. Coastlines from Natural Earth (10 m).
+  \source{Natural Earth; box coordinates from the pre-registration.}
+  \label{fig:areas}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \slot{figures/flow_portwatch.pdf}{\includegraphics[width=\linewidth]{figures/flow_portwatch.pdf}}
+  \caption{[Caption.]}
+  \source{IMF PortWatch; own Sentinel-1 counts.}
+  \label{fig:flow}
+\end{figure}
+
+\section{Term structure}
+\subsection{Curve}
+[Dated Brent against the front future, amendment A1.]
+\slot{figures/curve.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/curve.pdf}
+  \caption{[Caption.]}\source{EIA; ICE via Yahoo Finance.}\label{fig:curve}\end{figure}}
+
+\subsection{Positioning}
+[CFTC managed money.]
+\slot{figures/cot.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/cot.pdf}
+  \caption{[Caption.]}\source{CFTC disaggregated Commitments of Traders.}\label{fig:cot}\end{figure}}
+
+\subsection{Optionality}
+[OVX.]
+
+\section{Statistical overlay}
+\subsection{From radar images to a flow index}
+[How a ship becomes a count, and the count an index.]
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[every node/.append style={text width=22mm}]
+    \node[pcdata] (s1) at (0, 0) {Sentinel-1 RTC\\Planetary Computer};
+    \node[pcbox] (cfar) at (3.2, 0) {CFAR detector\\C++, OpenMP};
+    \node[pcbox] (clean) at (6.4, 0) {Static targets out, length cut};
+    \node[pcbox] (kal) at (9.6, 0) {Local level\\Kalman filter};
+    \node[pcdata] (sur) at (12.8, 0) {Flow surprise, one step ahead};
+    \node[pcdata] (grd) at (0, -1.7) {Sentinel-1 GRD\\Planetary Computer};
+    \node[pcbox] (ai2) at (3.2, -1.7) {Faster R-CNN\\AI2 weights, GPU};
+    \node[pcbox] (h1) at (9.6, -1.7) {H1 nowcast of PortWatch};
+    \node[pcbox] (h3) at (12.8, -1.7) {H3 local\\projections};
+    \node[pcbox] (h5) at (12.8, -3.2) {H5 trading rule};
+    \draw[pcarrow] (s1) -- (cfar);
+    \draw[pcarrow] (cfar) -- (clean);
+    \draw[pcarrow] (clean) -- (kal);
+    \draw[pcarrow] (kal) -- (sur);
+    \draw[pcarrow] (grd) -- (ai2);
+    \draw[pcarrow] (ai2) -| (clean);
+    \draw[pcarrow] (kal) -- (h1);
+    \draw[pcarrow] (sur) -- (h3);
+    \draw[pcarrow] (sur.east) -- ++(4mm, 0) |- (h5.east);
+  \end{tikzpicture}
+  \caption{[Caption.]}
+  \label{fig:pipeline}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \slot{figures/sar_gate.pdf}{\includegraphics[width=\linewidth]{figures/sar_gate.pdf}}
+  \caption{[Caption.]}
+  % The two gate images come from one orbit track, so the radar sees the strait from the same angle; the panel titles
+  % carry the dates. VV backscatter runs from -26 to -2 dB and every raw CFAR hit is circled, before the static and
+  % length filters. The land mask comes from ESA WorldCover 2021.
+  \source{Copernicus Sentinel-1 via Microsoft Planetary Computer; ESA WorldCover 2021; own CFAR detections.}
+  \label{fig:sar}
+\end{figure}
+
+\subsection{Does the count see the traffic? (H1)}
+[Result of H1.]
+\slot{tables/h1.tex}{\input{tables/h1.tex}}
+
+\subsection{Do prices react? (H3)}
+[Result of H3, and what the null clause says if nothing survives.]
+\slot{tables/h3.tex}{\input{tables/h3.tex}}
+\slot{figures/irf.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/irf.pdf}
+  \caption{[Caption.]}\label{fig:irf}\end{figure}}
+
+\subsection{Can it be traded? (H5)}
+[Result of H5.]
+\slot{tables/h5.tex}{\input{tables/h5.tex}}
+
+\subsection{Petrol at the pump (H4)}
+[Pass-through result. This one does not use the satellite signal.]
+\slot{tables/h4.tex}{\input{tables/h4.tex}}
+
+\subsection{Robustness}
+[Placebo, permutation, detector swap, break test, roll days.]
+\slot{tables/robustness.tex}{\input{tables/robustness.tex}}
+
+\section{Outlook and risks}
+[Outlook.]
+
+\appendix
+\section{Model, data and sources}
+\subsection{Pre-registration}
+[What was fixed before the data was opened, and amendment A1.]
+
+\subsection{Detector}
+The CFAR test at the heart of the C++ core:
+\lstinputlisting[language=C++,firstline=83,lastline=95,firstnumber=83]{../cpp/src/cfar.cpp}
+
+Romano--Wolf stepdown over the bootstrap draws:
+\lstinputlisting[language=C++,firstline=85,lastline=107,firstnumber=85]{../cpp/src/inference.cpp}
+
+\subsection{Data}
+\slot{tables/data.tex}{\input{tables/data.tex}}
+
+% Every verified entry is listed until the text cites what it uses. Delete this line then.
+\nocite{*}
+\printbibliography
+\end{document}
