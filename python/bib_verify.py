@@ -57,13 +57,23 @@ def bib_from_doi(doi, key):
     return re.sub(r"^@(\w+)\{[^,]*,", lambda m: "@%s{%s," % (m.group(1).lower(), key), bib, count=1)
 
 
+def authors(w):
+    return " and ".join(a["author"]["display_name"] for a in w.get("authorships", []))
+
+
+def fill_gaps(bib, w):
+    """Crossref leaves author and title out of some books and chapters, so those two come from OpenAlex."""
+    add = [] if re.search(r"\btitle\s*=", bib) else ["title={%s}" % w["title"]]
+    add += [] if re.search(r"\bauthor\s*=", bib) else ["author={%s}" % authors(w)]
+    return re.sub(r"^(@\w+\{[^,]+,)", lambda m: m.group(1) + " " + ", ".join(add) + ",", bib, count=1) if add else bib
+
+
 def bib_from_openalex(w, key):
-    authors = " and ".join(a["author"]["display_name"] for a in w.get("authorships", []))
     venue = ((w.get("primary_location") or {}).get("source") or {}).get("display_name") or ""
     kind = "book" if w.get("type") == "book" else "article"
     field = "publisher" if kind == "book" else "journal"
     return "@%s{%s,\n  title = {%s},\n  author = {%s},\n  year = {%s},\n  %s = {%s}\n}" % (
-        kind, key, w["title"], authors, w.get("publication_year", ""), field, venue)
+        kind, key, w["title"], authors(w), w.get("publication_year", ""), field, venue)
 
 
 def bib_from_arxiv(arxiv_id, key):
@@ -86,13 +96,13 @@ def check(row):
         return bib, title, ident, abstract
     if kind == "doi":
         w = json.loads(get("https://api.openalex.org/works/doi:" + urllib.parse.quote(ident)))
-        return bib_from_doi(ident, key), w["title"], ident, openalex_abstract(w)
+        return fill_gaps(bib_from_doi(ident, key), w), w["title"], ident, openalex_abstract(w)
     hits = json.loads(get("https://api.openalex.org/works?per-page=5&search=" + urllib.parse.quote(expected)))["results"]
     if not hits:
         raise LookupError("no OpenAlex hit")
     w = max(hits, key=lambda h: ratio(expected, h.get("title") or ""))
     doi = (w.get("doi") or "").replace("https://doi.org/", "")
-    bib = bib_from_doi(doi, key) if doi else bib_from_openalex(w, key)
+    bib = fill_gaps(bib_from_doi(doi, key), w) if doi else bib_from_openalex(w, key)
     return bib, w.get("title") or "", doi, openalex_abstract(w)
 
 
@@ -119,7 +129,7 @@ def main():
         w.writerows(report)
     errors = [r for r in report if r["status"].startswith("error")]
     if errors:
-        # A network or machine failure is not a verdict on the papers, so keep the last good bib.
+        # Probably the wifi died. Keep the old references.bib rather than drop real papers from it.
         print("\n%d lookups failed, references.bib left untouched; see refs_check.csv" % len(errors))
         return 1
     (ROOT / "paper/references.bib").write_text("\n\n".join(bibs) + "\n", encoding="utf-8")

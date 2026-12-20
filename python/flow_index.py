@@ -4,6 +4,7 @@ those counts (stage S6 of the plan).
 Anything I could tune was fitted on calibration rows only: the static-target cells, the minimum tanker length and the
 two variances. All of it sits in results/s6_spec.json and the holdout reuses it as is.
 """
+import argparse
 import json
 import sys
 
@@ -14,17 +15,18 @@ from scipy.optimize import minimize
 import hormuz_core as hc
 from config import AOIS, CALIBRATION, CUTOFF, INTERIM, RESULTS
 
-S1 = INTERIM / "s1"
-CELL_PX = 5            # 100 m cells for finding static targets
+# The AI2 swap reads the same way from its own folder. Its pixels are 9.55 m, so a 100 m cell is 10 of them.
+DETECTORS = {"cfar": (INTERIM / "s1", 5, ""), "ai2": (INTERIM / "ai2", 10, "_ai2")}
+CELL_PX = 5
 STATIC_SHARE = 0.3     # a cell lit in 30% of calibration scenes is a platform, buoy or pier, not traffic
 LENGTHS = [80, 100, 120, 150, 180, 200, 230]
 CAL_END = pd.Timestamp(CALIBRATION[1], tz="UTC") + pd.Timedelta(days=1)
 
 
-def load():
-    scenes = pd.read_csv(S1 / "scenes.csv", parse_dates=["datetime"])
+def load(folder):
+    scenes = pd.read_csv(folder / "scenes.csv", parse_dates=["datetime"])
     scenes = scenes[scenes.status == "ok"].drop_duplicates(["aoi", "scene_id"], keep="last")
-    det = pd.read_csv(S1 / "detections.csv", parse_dates=["datetime"])
+    det = pd.read_csv(folder / "detections.csv", parse_dates=["datetime"])
     # A run stopped between the two writes leaves a scene logged ok with only part of its detections.
     got = det.groupby(["aoi", "scene_id"]).size().rename("rows")
     scenes = scenes.join(got, on=["aoi", "scene_id"]).fillna({"rows": 0})
@@ -57,7 +59,9 @@ def clean(scenes, det, aoi):
 
 def daily_counts(scenes, d, aoi, min_len):
     s = scenes[scenes.aoi == aoi].set_index("scene_id")
-    n = d[d.length_m >= min_len].groupby("scene_id").size().reindex(s.index, fill_value=0)
+    if "length_m" in d:
+        d = d[d.length_m >= min_len]
+    n = d.groupby("scene_id").size().reindex(s.index, fill_value=0)
     s = s.assign(y=n)
     s["day"] = s.datetime.dt.tz_convert("UTC").dt.normalize().dt.tz_localize(None)
     # When two passes land on one day I add both the counts and the exposures, which is fine for Poisson counts with one rate.
@@ -112,10 +116,17 @@ def local_level(z, fit_end):
 
 
 def main():
+    global CELL_PX
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--detector", choices=list(DETECTORS), default="cfar")
+    folder, CELL_PX, suffix = DETECTORS[ap.parse_args().detector]
     RESULTS.mkdir(exist_ok=True)
-    scenes, det = load()
-    min_len, tab = pick_length(scenes, det)
-    print(tab.round(3).to_string(index=False))
+    scenes, det = load(folder)
+    # AI2 gives no hull length, so only the CFAR counts get a length cut.
+    min_len, tab = pick_length(scenes, det) if "length_m" in det else (0, None)
+    if tab is not None:
+        print(tab.round(3).to_string(index=False))
+        tab.to_csv(RESULTS / "s6_length_grid.csv", index=False)
     spec = {"min_len_m": min_len, "cell_px": CELL_PX, "static_share": STATIC_SHARE, "boxes": {}}
     for aoi in AOIS:
         if not (scenes.aoi == aoi).any():
@@ -130,11 +141,10 @@ def main():
         day = day.join(res)
         day["surprise"] = day.innovation / np.sqrt(day.innovation_var)
         day["available"] = [first_close_after(t) for t in day.acquired]
-        day.to_parquet(INTERIM / f"flow_{aoi}.parquet")
+        day.to_parquet(INTERIM / f"flow_{aoi}{suffix}.parquet")
         spec["boxes"][aoi] = {"static_cells": n_static, "days": int(len(day)), "cal_days": int((day.index < fit_end).sum()), **par}
         print(f"{aoi:11s} {len(day):5d} image days, {n_static:5d} static cells, q={par['q']:.4f} h={par['h']:.4f}")
-    (RESULTS / "s6_spec.json").write_text(json.dumps(spec, indent=2))
-    tab.to_csv(RESULTS / "s6_length_grid.csv", index=False)
+    (RESULTS / f"s6_spec{suffix}.json").write_text(json.dumps(spec, indent=2))
     return 0
 
 
