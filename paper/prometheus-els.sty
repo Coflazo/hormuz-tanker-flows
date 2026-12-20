@@ -1,0 +1,71 @@
+% What the desk adds on top of Elsevier's elsarticle: the palette, both logos, and the styles for code and diagrams.
+% Build with LuaLaTeX and biber (latexmk does both).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{prometheus-els}[2026/12/20 Prometheus Capital layer on elsarticle]
+
+\RequirePackage{fontspec}
+\RequirePackage{amsmath,mathtools}
+\RequirePackage{unicode-math}
+\RequirePackage{microtype}
+\RequirePackage[dvipsnames]{xcolor}
+\RequirePackage{booktabs,threeparttable,tabularx}
+\RequirePackage[detect-all,group-separator={,}]{siunitx}
+\RequirePackage{float}
+\RequirePackage{subcaption}
+\RequirePackage{enumitem}
+\RequirePackage{listings}
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\RequirePackage[style=authoryear,maxcitenames=2,maxbibnames=10,uniquename=false,uniquelist=false,backend=biber,
+  doi=true,url=false]{biblatex}
+\RequirePackage{hyperref}
+\AtEveryBibitem{\clearfield{issn}\clearfield{month}\clearfield{isbn}}
+
+% Palette, from prometheuscapital.nl and the desk deck
+\definecolor{pcred}{HTML}{70001E}
+\definecolor{pcwine}{HTML}{3E0212}
+\definecolor{pcink}{HTML}{1C1416}
+\definecolor{pcwarm}{HTML}{6B5E60}
+\definecolor{pcgrey}{HTML}{756F6F}
+\definecolor{pcrose}{HTML}{D9BFC2}
+\definecolor{pclight}{HTML}{E4E0DE}
+\definecolor{pcpaper}{HTML}{FAF7F4}
+\definecolor{pcblue}{HTML}{002B8F}
+\definecolor{pcsky}{HTML}{125EE3}
+\hypersetup{colorlinks=true,linkcolor=pcblue,citecolor=pcblue,urlcolor=pcblue}
+
+% Body text in TeX Gyre Termes, the free Times that Elsevier's own layout is set in. Diagram labels keep Geist so they
+% match the figures, which matplotlib draws in Geist.
+\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,
+  BoldItalicFont=*-bolditalic]
+\setsansfont{Geist}[Path=fonts/,Extension=.otf,UprightFont=*-Regular,ItalicFont=*-Italic,
+  BoldFont=*-SemiBold,BoldItalicFont=*-BoldItalic]
+\setmonofont{GeistMono}[Path=fonts/,Extension=.otf,UprightFont=*-Regular,BoldFont=*-Medium,Scale=0.88]
+\setmathfont{texgyretermes-math.otf}
+
+% Both logos above the title, the Prometheus one exactly as the site serves it
+\newcommand{\logos}{\noindent
+  \begin{minipage}[c]{0.5\textwidth}\includegraphics[height=17mm]{logos/prometheus-capital.jpg}\end{minipage}%
+  \begin{minipage}[c]{0.5\textwidth}\raggedleft\includegraphics[width=50mm]{logos/uva.pdf}\end{minipage}\par
+  \vspace{4mm}}
+
+\newenvironment{keypoints}{\par\noindent\textbf{Key points}\begin{itemize}[leftmargin=1.2em,itemsep=1pt,topsep=2pt]}
+  {\end{itemize}}
+
+\lstset{basicstyle=\ttfamily\scriptsize,columns=fullflexible,keepspaces=true,breaklines=true,
+  frame=none,backgroundcolor=\color{pcpaper},xleftmargin=4pt,xrightmargin=4pt,aboveskip=8pt,belowskip=8pt,
+  keywordstyle=\color{pcred}\bfseries,commentstyle=\color{pcwarm},stringstyle=\color{pcblue},
+  numbers=left,numberstyle=\tiny\color{pcgrey},numbersep=6pt,showstringspaces=false}
+
+\setlength{\aboverulesep}{2pt}
+\setlength{\belowrulesep}{2pt}
+\newcommand{\source}[1]{\par\vspace{2pt}{\footnotesize\color{pcwarm}Source: #1}}
+
+\tikzset{
+  pcbox/.style={draw=pcred,line width=0.6pt,rounded corners=2pt,fill=pcpaper,align=center,
+    font=\sffamily\footnotesize,inner sep=5pt,minimum height=9mm,text width=26mm},
+  pcdata/.style={pcbox,draw=pcwarm,fill=white},
+  pcarrow/.style={-{Stealth[length=2.2mm]},line width=0.6pt,color=pcwarm},
+}
+
+\endinput

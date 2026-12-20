@@ -1,38 +1,39 @@
-% Hormuz monthly paper. Build from this folder: latexmk -lualatex main.tex
+% Hormuz monthly paper, set in Elsevier's elsarticle class. Build from this folder: latexmk -lualatex main.tex
 % Everything in [square brackets] is yours to write. Figures and tables come from the code and fill in by themselves
 % once the scripts have run; until then a grey box marks the spot.
-\documentclass{prometheus-paper}
+\documentclass[1p,authoryear,nonatbib]{elsarticle}
+\usepackage{prometheus-els}
 \addbibresource{references.bib}
 \addbibresource{refs_manual.bib}
+\myfooter[L]{Prometheus Capital, Commodities Desk \textbar\ Monthly paper, 16 December 2026}
 
 \newcommand{\slot}[2]{\IfFileExists{#1}{#2}{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\centering\small\color{pcwarm}
   waiting for \texttt{\detokenize{#1}}}}\par}}
 
-\title{[Title]}
-\shorttitle{[Short title]}
-\author{Cagan Oflazoglu}
-\role{Analyst, Oil \& Gas}
-\date{16 December 2026}
-\factbox{\textbf{Contract} ICE Brent, front month \quad \textbf{Petrol leg} NYMEX RBOB \quad
-  \textbf{Data cutoff} close of 16 December 2026}
-
 \begin{document}
-\maketitle
+\logos
+\begin{frontmatter}
+\title{[Title]\tnoteref{t1}}
+\tnotetext[t1]{Main contract ICE Brent, front month. Petrol leg NYMEX RBOB. No data after the close of 16 December 2026
+  enters the paper. Not investment advice.}
+\author{Cagan Oflazoglu}
+\affiliation{organization={Commodities Desk (Oil \& Gas), Prometheus Capital},city={Amsterdam},country={The Netherlands}}
 
 \begin{abstract}
 [Summary paragraph.]
 \end{abstract}
+
+\begin{keyword}
+[Strait of Hormuz \sep Sentinel-1 \sep synthetic aperture radar \sep oil prices \sep nowcasting \sep local projections]
+\JEL [Q41 \sep Q47 \sep G13 \sep C53]
+\end{keyword}
+\end{frontmatter}
 
 \begin{keypoints}
   \item{} [Key point]
   \item{} [Key point]
   \item{} [Key point]
 \end{keypoints}
-
-% Proposed wording, see the results memo. Keep the part about code: AI wrote a large share of it.
-\aidisclosure{[To confirm: AI tools were used under the author's direction for proofreading, literature search, and
-writing and checking much of the analysis code. The research question, the pre-registered tests, the reading of the
-results and the conclusions are the author's own.]}
 
 \section{Thesis and summary}
 [One page at most.]
@@ -77,7 +78,7 @@ results and the conclusions are the author's own.]}
 
 \begin{figure}[H]
   \centering
-  \begin{tikzpicture}[every node/.append style={text width=22mm}]
+  \begin{tikzpicture}[x=0.8cm,pcbox/.append style={text width=20mm}]
     \node[pcdata] (s1) at (0, 0) {Sentinel-1 RTC\\Planetary Computer};
     \node[pcbox] (cfar) at (3.2, 0) {CFAR detector\\C++, OpenMP};
     \node[pcbox] (clean) at (6.4, 0) {Static targets out, length cut};
@@ -149,13 +150,19 @@ results and the conclusions are the author's own.]}
 
 \subsection{Detector}
 The CFAR test at the heart of the C++ core:
-\lstinputlisting[language=C++,firstline=83,lastline=95,firstnumber=83]{../cpp/src/cfar.cpp}
+\lstinputlisting[language=C++,firstline=89,lastline=101,firstnumber=89]{../cpp/src/cfar.cpp}
 
 Romano--Wolf stepdown over the bootstrap draws:
-\lstinputlisting[language=C++,firstline=85,lastline=107,firstnumber=85]{../cpp/src/inference.cpp}
+\lstinputlisting[language=C++,firstline=110,lastline=137,firstnumber=110]{../cpp/src/inference.cpp}
 
 \subsection{Data}
 \slot{tables/data.tex}{\input{tables/data.tex}}
+
+\section*{Use of AI tools}
+% Proposed wording, see the results memo. Keep the part about code: AI wrote a large share of it.
+[To confirm: AI tools were used under the author's direction for proofreading, literature search, and writing and
+checking much of the analysis code. The research question, the pre-registered tests, the reading of the results and the
+conclusions are the author's own.]
 
 % Every verified entry is listed until the text cites what it uses. Delete this line then.
 \nocite{*}
