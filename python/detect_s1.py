@@ -1,7 +1,7 @@
 """Runs the C++ CFAR over every Sentinel-1 RTC scene of each box and appends what it finds to data/interim/s1.
 
-Each scene is read at 20 m from its overview and put on one fixed UTM grid per box, so the land mask and any
-static target line up across all scenes. A stopped run picks up where it was, as finished scenes are skipped.
+Each scene is read at 20 m from its overview onto one fixed UTM grid per box, so the land mask and static targets
+line up across scenes.
 """
 import argparse
 import csv
@@ -96,7 +96,7 @@ def run_scene(item, aoi, water):
             vh = 10 * np.log10(vh)
             r = np.clip(np.round(d["row"]).astype(int), 1, shape[0] - 2)
             c = np.clip(np.round(d["col"]).astype(int), 1, shape[1] - 2)
-            # Hulls and superstructure return strongly in cross-pol, sea clutter and range ambiguities do not.
+            # Ships stay bright in VH, most clutter doesn't.
             vh_peak = np.fmax.reduce([vh[r + i, c + j] for i in (-1, 0, 1) for j in (-1, 0, 1)])
     x = tr.c + (d["col"] + 0.5) * tr.a
     y = tr.f + (d["row"] + 0.5) * tr.e
@@ -129,6 +129,24 @@ def appender(path, cols):
     return f, w
 
 
+def repair():
+    """Detections are written before their scene row. After a kill, orphan detections go and any ok scene with the
+    wrong row count runs again."""
+    s, d = OUT / "scenes.csv", OUT / "detections.csv"
+    if not (s.exists() and d.exists()):
+        return
+    log, det = pd.read_csv(s), pd.read_csv(d, usecols=["aoi", "scene_id"])
+    ok = log[log.status == "ok"].drop_duplicates(["aoi", "scene_id"], keep="last")
+    got = det.groupby(["aoi", "scene_id"]).size()
+    short = {k for k, n in zip(zip(ok.aoi, ok.scene_id), ok.n_det) if got.get(k, 0) != n}
+    good = set(zip(ok.aoi, ok.scene_id)) - short
+    keep = np.array([k in good for k in zip(det.aoi, det.scene_id)])
+    if short or not keep.all():
+        print(f"repair: {len(short)} short scenes rerun, {int((~keep).sum())} orphan rows dropped", flush=True)
+        pd.read_csv(d)[keep].to_csv(d, index=False)
+        log[[k not in short for k in zip(log.aoi, log.scene_id)]].to_csv(s, index=False)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--aoi", nargs="*", default=list(AOIS))
@@ -138,6 +156,7 @@ def main():
     args = ap.parse_args()
 
     OUT.mkdir(parents=True, exist_ok=True)
+    repair()
     idx = pd.read_parquet(INTERIM / "stac_index.parquet")
     idx = idx[(idx.collection == "sentinel-1-rtc") & (idx.aoi_coverage >= args.min_coverage) & idx.aoi.isin(args.aoi)]
     done = set()
@@ -169,12 +188,15 @@ def main():
         for fut in as_completed(futs):
             r = futs[fut]
             (dets, exposure), status, secs = fut.result()
-            sw.writerow({"aoi": r.aoi, "scene_id": r.id, "datetime": r.datetime.isoformat(), "platform": r.platform,
-                         "orbit_state": r.orbit_state, "relative_orbit": r.relative_orbit, "status": status,
-                         "n_det": len(dets), "exposure": round(exposure, 4), "seconds": round(secs, 1)})
             for d in dets.to_dict("records"):
                 dw.writerow({"aoi": r.aoi, "scene_id": r.id, "datetime": r.datetime.isoformat(), **d})
-            sf.flush(); df.flush()
+            df.flush()
+            # Planetary Computer went lower case in mid 2025
+            sw.writerow({"aoi": r.aoi, "scene_id": r.id, "datetime": r.datetime.isoformat(),
+                         "platform": str(r.platform).upper(), "orbit_state": r.orbit_state,
+                         "relative_orbit": r.relative_orbit, "status": status, "n_det": len(dets),
+                         "exposure": round(exposure, 4), "seconds": round(secs, 1)})
+            sf.flush()
             n_done += 1
             if n_done % 25 == 0 or n_done == len(futs):
                 rate = n_done / (time.time() - t0)

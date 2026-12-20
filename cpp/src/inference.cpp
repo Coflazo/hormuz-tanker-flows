@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <numeric>
 #include <random>
 #include <stdexcept>
@@ -10,6 +11,7 @@
 namespace hormuz {
 
 OlsResult ols_hac(const Matrix& X, const Vector& y, int lags) {
+    if (y.size() != X.rows()) throw std::invalid_argument("y and X need the same number of rows");
     std::vector<int> keep;
     for (int t = 0; t < X.rows(); ++t)
         if (std::isfinite(y(t)) && X.row(t).allFinite()) keep.push_back(t);
@@ -22,6 +24,11 @@ OlsResult ols_hac(const Matrix& X, const Vector& y, int lags) {
 
     const Matrix XtX = Xc.transpose() * Xc;
     const Eigen::LDLT<Matrix> ldlt(XtX);
+    // An all-zero column (a window with no images) would otherwise give beta 0 and se 0, so t = NaN. LDLT's solve
+    // quietly zeroes a dead pivot, and rcond() misses it, so look at the pivots themselves.
+    const Vector D = ldlt.vectorD().cwiseAbs();
+    if (ldlt.info() != Eigen::Success || D.minCoeff() <= 1e-12 * D.maxCoeff())
+        throw std::invalid_argument("regressors are collinear");
     const Matrix XtX_inv = ldlt.solve(Matrix::Identity(k, k));
     OlsResult r;
     r.beta = ldlt.solve(Xc.transpose() * yc);
@@ -44,7 +51,16 @@ OlsResult ols_hac(const Matrix& X, const Vector& y, int lags) {
     return r;
 }
 
+// Draw b of run `seed` gets a stream of its own. With seed + b, seeds 7 and 8 shared all but one of their draws.
+static std::uint64_t stream(std::uint64_t seed, std::uint64_t b) {
+    std::uint64_t z = seed * 0x9E3779B97F4A7C15ULL + b + 0x632BE59BD9B4E019ULL;  // splitmix64
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+    return z ^ (z >> 31);
+}
+
 std::vector<int> stationary_bootstrap_indices(int n, double mean_block, std::uint64_t seed) {
+    if (n < 1 || !(mean_block >= 1)) throw std::invalid_argument("need n >= 1 and mean_block >= 1");
     std::mt19937_64 rng(seed);
     std::uniform_int_distribution<int> start(0, n - 1);
     std::bernoulli_distribution new_block(1.0 / mean_block);
@@ -59,9 +75,12 @@ Matrix bootstrap_tstats(const std::vector<Matrix>& Xs, const std::vector<Vector>
     const int K = static_cast<int>(Xs.size());
     if (ys.size() != Xs.size() || coef.size() != Xs.size() || lags.size() != Xs.size())
         throw std::invalid_argument("Xs, ys, coef and lags must match");
+    if (K == 0 || draws < 1 || !(mean_block >= 1)) throw std::invalid_argument("need regressions, draws >= 1, mean_block >= 1");
     const int n = static_cast<int>(Xs[0].rows());
-    for (const auto& X : Xs)
-        if (X.rows() != n) throw std::invalid_argument("all regressions must share one time axis");
+    for (int k = 0; k < K; ++k) {
+        if (Xs[k].rows() != n || ys[k].size() != n) throw std::invalid_argument("all regressions must share one time axis");
+        if (coef[k] < 0 || coef[k] >= Xs[k].cols()) throw std::invalid_argument("coef index out of range");
+    }
 
     Vector beta_hat(K);
     for (int k = 0; k < K; ++k) beta_hat(k) = ols_hac(Xs[k], ys[k], lags[k]).beta(coef[k]);
@@ -70,13 +89,19 @@ Matrix bootstrap_tstats(const std::vector<Matrix>& Xs, const std::vector<Vector>
 #pragma omp parallel for schedule(dynamic, 8)
     for (int b = 0; b < draws; ++b) {
         // Every test reuses the same index draw in a replication, which keeps the correlation between tests that Romano-Wolf relies on.
-        const std::vector<int> idx = stationary_bootstrap_indices(n, mean_block, seed + static_cast<std::uint64_t>(b));
+        const std::vector<int> idx = stationary_bootstrap_indices(n, mean_block, stream(seed, b));
         for (int k = 0; k < K; ++k) {
             Matrix Xb(n, Xs[k].cols());
             Vector yb(n);
             for (int t = 0; t < n; ++t) { Xb.row(t) = Xs[k].row(idx[t]); yb(t) = ys[k](idx[t]); }
-            const OlsResult r = ols_hac(Xb, yb, lags[k]);
-            out(b, k) = (r.beta(coef[k]) - beta_hat(k)) / r.se_hac(coef[k]);
+            // A throw can't leave an OpenMP loop, it kills the process. A draw that can't be fitted becomes NaN
+            // and romano_wolf counts it against us.
+            try {
+                const OlsResult r = ols_hac(Xb, yb, lags[k]);
+                out(b, k) = (r.beta(coef[k]) - beta_hat(k)) / r.se_hac(coef[k]);
+            } catch (const std::exception&) {
+                out(b, k) = std::numeric_limits<double>::quiet_NaN();
+            }
         }
     }
     return out;
@@ -84,6 +109,8 @@ Matrix bootstrap_tstats(const std::vector<Matrix>& Xs, const std::vector<Vector>
 
 Vector romano_wolf(const Vector& t_obs, const Matrix& t_boot) {
     const int K = static_cast<int>(t_obs.size()), B = static_cast<int>(t_boot.rows());
+    if (t_boot.cols() != K || B < 1) throw std::invalid_argument("t_boot must be draws x tests");
+    if (!t_obs.allFinite()) throw std::invalid_argument("an observed t is NaN or infinite");
     std::vector<int> order(K);
     std::iota(order.begin(), order.end(), 0);
     std::sort(order.begin(), order.end(), [&](int a, int b) { return std::abs(t_obs(a)) > std::abs(t_obs(b)); });
@@ -93,7 +120,8 @@ Vector romano_wolf(const Vector& t_obs, const Matrix& t_boot) {
     for (int b = 0; b < B; ++b) {
         double m = 0;
         for (int s = K - 1; s >= 0; --s) {
-            m = std::max(m, std::abs(t_boot(b, order[s])));
+            const double v = t_boot(b, order[s]);
+            m = std::max(m, std::isfinite(v) ? std::abs(v) : std::numeric_limits<double>::infinity());
             suffix_max(b, s) = m;
         }
     }
@@ -110,11 +138,14 @@ Vector romano_wolf(const Vector& t_obs, const Matrix& t_boot) {
 
 SpaResult spa_test(const Matrix& d, int draws, double mean_block, std::uint64_t seed) {
     const int n = static_cast<int>(d.rows()), K = static_cast<int>(d.cols());
+    // log(log n) needs n >= 3, and the checks have to run before the parallel loop, where a throw kills the process.
+    if (n < 3 || K < 1 || draws < 1 || !(mean_block >= 1) || !d.allFinite())
+        throw std::invalid_argument("spa_test needs a finite n x K matrix with n >= 3, draws >= 1, mean_block >= 1");
     const Vector dbar = d.colwise().mean().transpose();
     Matrix boot(draws, K);
 #pragma omp parallel for schedule(static)
     for (int b = 0; b < draws; ++b) {
-        const std::vector<int> idx = stationary_bootstrap_indices(n, mean_block, seed + static_cast<std::uint64_t>(b));
+        const std::vector<int> idx = stationary_bootstrap_indices(n, mean_block, stream(seed, b));
         Vector s = Vector::Zero(K);
         for (const int t : idx) s += d.row(t).transpose();
         boot.row(b) = (s / n).transpose();

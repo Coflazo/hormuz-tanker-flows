@@ -5,52 +5,56 @@ days later. Controls and lags follow prereg/PREREGISTRATION.md with amendment A1
 with every price after 2025 masked, `holdout` runs once on 2026 and is logged with its commit.
 """
 import argparse
-import datetime as dt
 import json
-import subprocess
 import sys
 
 import numpy as np
 import pandas as pd
 
 import hormuz_core as hc
-from config import CALIBRATION, HOLDOUT, INTERIM, RESULTS
+from config import CALIBRATION, HOLDOUT, INTERIM, RESULTS, open_holdout
 
 HORIZONS = [1, 5, 10, 20]
 DRAWS, BLOCK, SEED = 2000, 20.0, 20261216
 PERM_BLOCK = 20
-TRIM, STEP = 0.15, 5
-# Andrews (1993) sup-Wald critical values for one tested coefficient with 15% trimming.
+TRIM = 0.15
+# sup-Wald critical values for one tested coefficient with 15% trimming, Andrews (1993) as corrected in 2003.
 SUPW_CRIT = {0.10: 7.12, 0.05: 8.68, 0.01: 12.16}
+# The prereg expects a negative surprise to raise the first four, so their slope should be negative. Tankers go
+# either way. -1 means a one-sided test against beta < 0, and 0 a two-sided one.
+SIGN = {"brent": -1, "dfl": -1, "ovx": -1, "crack": -1, "tankers": 0}
+P_LA = 5  # lags of the shock and of every control in the lag-augmented regression
 
 
 def outcomes(p, drop_roll=False):
-    """Each outcome as a running level, so the h-day response is a plain difference of two levels."""
-    # Roll days are already missing or swapped in the panel, and a missing daily change adds nothing to the level.
-    # The robustness run also leaves out the Dated Brent return the panel puts in on roll days.
+    """Each outcome as a running level, so the h-day response is a plain difference of two levels, plus a running
+    count of the days whose change is truly unknown. A window that crosses one of those has no response."""
+    # Spread changes on roll days are missing on purpose (amendment A1), the roll jump is not a market move, so
+    # they add nothing. A Brent return missing on a roll day means Dated Brent did not print, and that move is unknown.
     brent = p.brent_ret.mask(p.roll) if drop_roll else p.brent_ret
-    return pd.DataFrame({
-        "brent": brent.fillna(0).cumsum(),
-        "dfl": p.dfl_chg.fillna(0).cumsum(),
-        "ovx": p.ovx.ffill(),
-        "crack": p.crack_chg.fillna(0).cumsum(),
-        "tankers": p.tanker_ret.fillna(0).cumsum(),
-    }, index=p.index)
+    chg = {"brent": brent, "dfl": p.dfl_chg, "ovx": p.ovx.ffill().diff(), "crack": p.crack_chg, "tankers": p.tanker_ret}
+    unknown = {"brent": p.brent_ret.isna() & ~p.roll if drop_roll else p.brent_ret.isna(), "dfl": p.dfl_chg.isna() & ~p.roll,
+               "ovx": p.ovx.isna(), "crack": p.crack_chg.isna() & ~p.roll, "tankers": p.tanker_ret.isna()}
+    level = pd.DataFrame({k: c.fillna(0).cumsum() for k, c in chg.items()}, index=p.index)
+    gaps = pd.DataFrame({k: g.astype(int).cumsum() for k, g in unknown.items()}, index=p.index)
+    return level, gaps
 
 
-def surprise(aoi, idx):
-    f = pd.read_parquet(INTERIM / f"flow_{aoi}.parquet")
+def surprise(aoi, idx, variant=""):
+    f = pd.read_parquet(INTERIM / f"flow_{aoi}{variant}.parquet")
     f = f[f.surprise.notna()]
     # An image that becomes usable on an exchange holiday counts on the next trading day.
     pos = idx.searchsorted(f.available.values)
     f = f[pos < len(idx)].assign(t=idx[pos[pos < len(idx)]])
-    s = f.groupby("t").surprise.mean()
+    # A weekend's images all land on Monday. Their mean would shrink the spread to 1/sqrt(k), so sum / sqrt(k)
+    # keeps the surprise at unit variance.
+    s = f.groupby("t").surprise.agg(lambda x: x.sum() / np.sqrt(len(x)))
     return s.reindex(idx).fillna(0.0), s.reindex(idx).notna()
 
 
 def designs(p, s, start, end, drop_roll=False):
     """One (X, y) pair per outcome and horizon, all on the same daily axis so the bootstrap can share draws."""
-    Y = outcomes(p, drop_roll)
+    Y, gaps = outcomes(p, drop_roll)
     Y.loc[Y.index > pd.Timestamp(end)] = np.nan  # the calibration run must not see a single holdout price
     rows = (p.index >= pd.Timestamp(start)) & (p.index <= pd.Timestamp(end))
     if drop_roll:
@@ -64,15 +68,26 @@ def designs(p, s, start, end, drop_roll=False):
         c = ctrl.drop(columns="ovx_chg") if name == "ovx" else ctrl  # for OVX the first own lag is that control
         X = pd.concat([pd.Series(1.0, index=p.index, name="const"), s.rename("surprise"),
                        s.shift(1).rename("surprise_lag"), lags, c], axis=1)
+        # Once every variable enters with lags, plain White errors are valid at every horizon (Montiel Olea and
+        # Plagborg-Moller).
+        extra = pd.concat({f"{k}_l{j}": v.shift(j) for k, v in [("surprise", s), *c.items()]
+                           for j in range(1, P_LA + 1) if (k, j) != ("surprise", 1)}, axis=1)
+        X_la = pd.concat([X, extra], axis=1)
         for h in HORIZONS:
-            y = Y[name].shift(-h) - Y[name]
+            y = (Y[name].shift(-h) - Y[name]).where(gaps[name].shift(-h) == gaps[name])
             out.append({"outcome": name, "h": h, "X": X[rows].to_numpy(float), "y": y[rows].to_numpy(float),
-                        "lags": h + 5, "cols": list(X.columns)})
+                        "X_la": X_la[rows].to_numpy(float), "lags": h + 5, "cols": list(X.columns)})
     return out
 
 
+def directed(t, sign):
+    """The statistic the test rejects on: -t for an expected negative slope (cut at 0), |t| for a two-sided one."""
+    return np.abs(t) if sign == 0 else np.maximum(-t, 0.0)
+
+
 def permutation_p(tests, s_win, beta_obs, seed=SEED):
-    """Shuffle the surprise series in blocks of 20 days and re-estimate; p is the share of |beta| at least as big."""
+    """Shuffle the surprise series in blocks of 20 days and re-estimate; p is the share of draws at least as extreme,
+    in the direction the prereg expects."""
     rng = np.random.default_rng(seed)
     n = len(s_win)
     starts = np.arange(0, n, PERM_BLOCK)
@@ -86,7 +101,8 @@ def permutation_p(tests, s_win, beta_obs, seed=SEED):
             X = t["X"].copy()
             X[:, 1], X[:, 2] = sp, lag
             b = np.linalg.lstsq(X[keep[k]], t["y"][keep[k]], rcond=None)[0][1]
-            exceed[k] += abs(b) >= abs(beta_obs[k])
+            sign = SIGN[t["outcome"]]
+            exceed[k] += abs(b) >= abs(beta_obs[k]) if sign == 0 else sign * b >= sign * beta_obs[k]
     return (1 + exceed) / (DRAWS + 1)
 
 
@@ -95,7 +111,7 @@ def sup_wald(t):
     X, y = t["X"], t["y"]
     n = len(y)
     best, at = 0.0, None
-    for tau in range(int(TRIM * n), int((1 - TRIM) * n), STEP):
+    for tau in range(int(TRIM * n), int((1 - TRIM) * n)):
         post = np.zeros(n)
         post[tau:] = 1.0
         r = hc.ols_hac(np.column_stack([X, X[:, 1] * post]), y, t["lags"])
@@ -105,20 +121,29 @@ def sup_wald(t):
     return best, at
 
 
-def run(aoi, start, end, tag, drop_roll=False):
+def run(aoi, start, end, tag, drop_roll=False, variant=""):
+    from scipy import stats
     p = pd.read_parquet(INTERIM / "panel_daily.parquet")
-    s, has_image = surprise(aoi, p.index)
+    s, has_image = surprise(aoi, p.index, variant)
     tests = designs(p, s, start, end, drop_roll)
     rows = []
     for t in tests:
         r = hc.ols_hac(t["X"], t["y"], t["lags"])
-        rows.append({"outcome": t["outcome"], "h": t["h"], "beta": r["beta"][1], "se_hac": r["se_hac"][1],
-                     "t": r["beta"][1] / r["se_hac"][1], "n": r["n"], "r2": r["r2"]})
+        la = hc.ols_hac(t["X_la"], t["y"], 0)  # 0 lags is the plain White (EHW) error
+        sign, t_la = SIGN[t["outcome"]], la["beta"][1] / la["se_hac"][1]
+        rows.append({"outcome": t["outcome"], "h": t["h"], "sign": sign, "beta": r["beta"][1],
+                     "se_hac": r["se_hac"][1], "t": r["beta"][1] / r["se_hac"][1], "n": r["n"], "r2": r["r2"],
+                     "beta_la": la["beta"][1], "se_ehw_la": la["se_hac"][1],
+                     "p_la": float(2 * stats.norm.sf(abs(t_la)) if sign == 0 else stats.norm.cdf(t_la))})
     res = pd.DataFrame(rows)
     tb = hc.bootstrap_tstats([t["X"] for t in tests], [t["y"] for t in tests], [1] * len(tests),
                              [t["lags"] for t in tests], DRAWS, BLOCK, SEED)
-    res["p_boot"] = [(1 + (np.abs(tb[:, k]) >= abs(res.t[k])).sum()) / (DRAWS + 1) for k in range(len(res))]
-    res["p_romano_wolf"] = hc.romano_wolf(res.t.to_numpy(), tb)
+    # Statistics point the way the prereg expects. NaN draws, from resamples that can't be fitted, count as beating
+    # the observed value.
+    obs = np.array([directed(res.t[k], res.sign[k]) for k in range(len(res))])
+    boot = np.column_stack([directed(tb[:, k], res.sign[k]) for k in range(len(res))])
+    res["p_boot"] = [(1 + (~(boot[:, k] < obs[k])).sum()) / (DRAWS + 1) for k in range(len(res))]
+    res["p_romano_wolf"] = hc.romano_wolf(obs, boot)
     res["p_block_perm"] = permutation_p(tests, tests[0]["X"][:, 1], res.beta.to_numpy())
     if tag == "calibration":
         sw = [sup_wald(t) for t in tests]
@@ -130,8 +155,9 @@ def run(aoi, start, end, tag, drop_roll=False):
         res["break_5pct"] = res.sup_wald > SUPW_CRIT[0.05]
     res.insert(0, "box", aoi)
     tag = tag + ("_noroll" if drop_roll else "")
-    res.to_csv(RESULTS / f"h3_{tag}_{aoi}.csv", index=False)
-    meta = {"box": aoi, "sample": [start, end], "surprise_days": int(has_image[(p.index >= start) & (p.index <= end)].sum()),
+    res.to_csv(RESULTS / f"h3_{tag}_{aoi}{variant}.csv", index=False)
+    meta = {"box": aoi, "variant": variant, "sample": [start, end],
+            "surprise_days": int(has_image[(p.index >= start) & (p.index <= end)].sum()),
             "draws": DRAWS, "block": BLOCK, "seed": SEED, "survivors_5pct": int((res.p_romano_wolf < 0.05).sum())}
     print(json.dumps(meta))
     print(res.round(4).to_string(index=False))
@@ -143,13 +169,14 @@ def main():
     ap.add_argument("sample", choices=["calibration", "holdout"])
     ap.add_argument("--box", default="gate", help="gate is the test, malacca is the placebo")
     ap.add_argument("--drop-roll", action="store_true", help="robustness run from amendment A1")
+    ap.add_argument("--variant", choices=["", "ai2", "s1a"], default="", help="detector swap or S1A-only counts")
+    ap.add_argument("--reopen", help="reason for opening the holdout a second time")
     a = ap.parse_args()
+    v = f"_{a.variant}" if a.variant else ""
     start, end = (CALIBRATION if a.sample == "calibration" else HOLDOUT)
     if a.sample == "holdout":
-        head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-        with open(RESULTS / "holdout_log.csv", "a", encoding="utf-8") as f:
-            f.write(f"{dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')},h3_{a.box},{head}\n")
-    run(a.box, start, end, a.sample, a.drop_roll)
+        open_holdout(f"h3_{a.box}{v}" + ("_noroll" if a.drop_roll else ""), a.reopen)
+    run(a.box, start, end, a.sample, a.drop_roll, v)
     return 0
 
 

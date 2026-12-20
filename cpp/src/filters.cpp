@@ -35,6 +35,7 @@ ParticleResult particle_filter(const Vector& y, const Vector& exposure, double s
                                int n_particles, std::uint64_t seed) {
     const int n = static_cast<int>(y.size());
     if (exposure.size() != n) throw std::invalid_argument("exposure must match y");
+    if (n_particles < 1) throw std::invalid_argument("need at least one particle");
     std::mt19937_64 rng(seed);
     std::normal_distribution<double> gauss(0.0, 1.0);
     std::uniform_real_distribution<double> unif(0.0, 1.0);
@@ -87,6 +88,7 @@ HamiltonResult hamilton_filter(const Vector& y, const Vector& mu, const Vector& 
     const int n = static_cast<int>(y.size()), k = static_cast<int>(mu.size());
     if (transition.rows() != k || transition.cols() != k || sigma.size() != k)
         throw std::invalid_argument("mu, sigma and transition sizes disagree");
+    if (n < 1) throw std::invalid_argument("y is empty");
 
     // The chain starts in its ergodic distribution, the pi with pi = pi P whose entries add up to one.
     Matrix A(k + 1, k);
@@ -103,14 +105,17 @@ HamiltonResult hamilton_filter(const Vector& y, const Vector& mu, const Vector& 
         const Vector pred = t == 0 ? prob : Vector(transition.transpose() * prob);
         predicted.row(t) = pred.transpose();
         if (std::isfinite(y(t))) {
-            Vector joint(k);
+            // Log space, so a point far from every regime can't underflow all the densities to 0 and fill
+            // the rest of the run with NaN.
+            Vector logj(k);
             for (int j = 0; j < k; ++j) {
                 const double z = (y(t) - mu(j)) / sigma(j);
-                joint(j) = pred(j) * std::exp(-0.5 * z * z) / (sigma(j) * std::sqrt(2.0 * std::numbers::pi));
+                logj(j) = std::log(pred(j)) - 0.5 * z * z - std::log(sigma(j) * std::sqrt(2.0 * std::numbers::pi));
             }
-            const double f = joint.sum();
-            res.loglik += std::log(f);
-            prob = joint / f;
+            const double top = logj.maxCoeff();
+            const Vector joint = (logj.array() - top).exp().matrix();
+            res.loglik += top + std::log(joint.sum());
+            prob = joint / joint.sum();
         } else {
             prob = pred;
         }
@@ -120,7 +125,9 @@ HamiltonResult hamilton_filter(const Vector& y, const Vector& mu, const Vector& 
     res.smoothed.resize(n, k);
     res.smoothed.row(n - 1) = res.filtered.row(n - 1);
     for (int t = n - 2; t >= 0; --t) {
-        const Vector ratio = res.smoothed.row(t + 1).transpose().cwiseQuotient(predicted.row(t + 1).transpose());
+        Vector ratio(k);
+        for (int j = 0; j < k; ++j)  // a regime the chain can't reach has smoothed and predicted 0, and 0/0 is NaN
+            ratio(j) = predicted(t + 1, j) > 0 ? res.smoothed(t + 1, j) / predicted(t + 1, j) : 0.0;
         res.smoothed.row(t) = res.filtered.row(t).cwiseProduct((transition * ratio).transpose());
     }
     return res;

@@ -7,7 +7,6 @@ Sharpe (Bailey and Lopez de Prado 2014) counts each distinct rule in that file a
 import argparse
 import datetime as dt
 import json
-import subprocess
 import sys
 
 import numpy as np
@@ -15,7 +14,7 @@ import pandas as pd
 from scipy import stats
 
 import hormuz_core as hc
-from config import CALIBRATION, HOLDOUT, INTERIM, RESULTS
+from config import CALIBRATION, HOLDOUT, INTERIM, RESULTS, open_holdout
 from h3_lp import surprise
 
 RULE = dict(threshold=1.0, hold=5, direction=-1, cost_bps=3.0)
@@ -58,12 +57,13 @@ def run(aoi, lo, hi, tag):
             f.write("timestamp,sample,rule,sharpe_daily,n\n")
         f.write(f"{dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')},{tag},\"{rule.replace(chr(34), chr(39))}\",{sr_day},{len(pnl)}\n")
     trials = pd.read_csv(TRIALS)
-    per_rule = trials.groupby("rule").sharpe_daily.last().to_numpy()
+    # Only Sharpes from the same sample and length are comparable, so the two samples never mix.
+    per_rule = trials[trials["sample"] == tag].groupby("rule").sharpe_daily.last().to_numpy()
     dsr, sr0 = deflated_sharpe(pnl, per_rule)
     eq = np.cumsum(pnl)
     out = {"box": aoi, "sample": [lo, hi], "rule": RULE, "days": int(len(pnl)), "trades": int(bt["trades"]),
            "days_in_market": int((pos != 0).sum()), "sharpe_annual": float(sr_day * np.sqrt(252)),
-           "total_log_return": float(eq[-1]), "max_drawdown": float(np.max(np.maximum.accumulate(eq) - eq)),
+           "total_log_return": float(eq[-1]), "max_drawdown": float(np.max(np.maximum.accumulate(np.r_[0.0, eq])[1:] - eq)),
            "buy_hold_sharpe_annual": float(bh.mean() / bh.std(ddof=1) * np.sqrt(252)),
            "deflated_sharpe_prob": dsr, "sr0_daily": sr0, "distinct_rules": int(len(per_rule)),
            "spa_vs_zero_p": spa_zero, "rc_vs_zero_p": rc_zero, "spa_vs_buy_hold_p": spa_bh, "rc_vs_buy_hold_p": rc_bh}
@@ -78,12 +78,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sample", choices=["calibration", "holdout"])
     ap.add_argument("--box", default="gate")
+    ap.add_argument("--reopen", help="reason for opening the holdout a second time")
     a = ap.parse_args()
     lo, hi = CALIBRATION if a.sample == "calibration" else HOLDOUT
     if a.sample == "holdout":
-        head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-        with open(RESULTS / "holdout_log.csv", "a", encoding="utf-8") as f:
-            f.write(f"{dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')},h5_{a.box},{head}\n")
+        open_holdout(f"h5_{a.box}", a.reopen)
     run(a.box, lo, hi, a.sample)
     return 0
 

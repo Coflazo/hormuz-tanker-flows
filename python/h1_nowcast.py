@@ -1,12 +1,11 @@
-"""H1: does the SAR count in the gate box track PortWatch, and does it help forecast the next week of transits?
+"""Here I test H1, whether the SAR count in the gate box tracks PortWatch and helps forecast the next week of transits.
 
-Expanding window, one forecast per image day. The benchmark uses PortWatch up to day d only; the challenger adds
-the SAR log rate on day d. Out-of-sample R2 (Campbell and Thompson 2008) and the Clark and West (2007) test.
+There is one forecast per image day from an expanding window. The benchmark only has PortWatch up to day d. The
+challenger gets the SAR log rate on day d on top. I score them with the out-of-sample R2 of Campbell and Thompson (2008)
+and the Clark and West (2007) test.
 """
 import argparse
-import datetime as dt
 import json
-import subprocess
 import sys
 
 import numpy as np
@@ -14,34 +13,35 @@ import pandas as pd
 from scipy import stats
 
 import hormuz_core as hc
-from config import CALIBRATION, HOLDOUT, INTERIM, RESULTS
+from config import CALIBRATION, HOLDOUT, INTERIM, RESULTS, open_holdout
 
 AHEAD, BACK = 7, 7
-MIN_TRAIN = 60  # image days before the first forecast, about a year and a half at a 12-day revisit
+MIN_TRAIN = 60  # image days before the first forecast. At about 85 image days a year over the gate that is nine months
 
 
-def frame(end, aoi="gate", port="Strait of Hormuz"):
+def frame(end, aoi="gate", port="Strait of Hormuz", variant=""):
     pw = pd.read_parquet(INTERIM / "portwatch.parquet")
     pw = pw[pw.portname == port].set_index("date").n_tanker.asfreq("D")
     pw = pw[pw.index <= pd.Timestamp(end)]  # targets near the end of a sample must not reach past it
-    f = pd.read_parquet(INTERIM / f"flow_{aoi}.parquet")
+    f = pd.read_parquet(INTERIM / f"flow_{aoi}{variant}.parquet")
     d = pd.DataFrame(index=f.index)
     d["sar"] = f.z
     d["sar_rate"] = f.y / f.exposure
     d["pw_today"] = pw.reindex(d.index)
     d["pw_back"] = pw.rolling(BACK).mean().reindex(d.index)
-    # Mean of days d+1..d+7: shift back by AHEAD, then take the trailing window.
+    # For the mean of days d+1 to d+7 I take the trailing 7-day mean and shift it back by AHEAD.
     d["target"] = pw.rolling(AHEAD).mean().shift(-AHEAD).reindex(d.index)
     return d.dropna()
 
 
 def expanding(d, start):
-    """Forecast each row from start on with OLS fitted on all earlier rows."""
+    """Each row from start on gets a forecast from OLS on the rows whose target was already known that day."""
     rows = []
     for i in np.flatnonzero(d.index >= start):
-        if i < MIN_TRAIN:
+        # A row's target reaches 7 days past its own day, so rows from the last week hold PortWatch days we can't know yet.
+        tr, te = d[d.index <= d.index[i] - pd.Timedelta(days=AHEAD)], d.iloc[i]
+        if len(tr) < MIN_TRAIN:
             continue
-        tr, te = d.iloc[:i], d.iloc[i]
         xb = np.column_stack([np.ones(len(tr)), tr.pw_back])
         xa = np.column_stack([xb, tr.sar])
         bb = np.linalg.lstsq(xb, tr.target, rcond=None)[0]
@@ -57,31 +57,35 @@ def score(o):
     r2 = 1 - (ea ** 2).sum() / (eb ** 2).sum()
     # Clark-West adds back the noise from estimating the extra slope, so nested models are compared fairly.
     cw = eb ** 2 - (ea ** 2 - (o.f_bench - o.f_sar) ** 2)
-    r = hc.ols_hac(np.ones((len(cw), 1)), cw.to_numpy(), 4)
+    # Targets of image days less than a week apart overlap, so the lags cover the most images seen in any week.
+    lags = int(pd.Series(1.0, index=o.index).rolling(f"{AHEAD}D").sum().max())
+    r = hc.ols_hac(np.ones((len(cw), 1)), cw.to_numpy(), lags)
     t = r["beta"][0] / r["se_hac"][0]
-    return {"n": len(o), "oos_r2": float(r2), "cw_t": float(t), "cw_p_one_sided": float(1 - stats.norm.cdf(t))}
+    return {"n": len(o), "oos_r2": float(r2), "cw_t": float(t), "cw_p_one_sided": float(1 - stats.norm.cdf(t)),
+            "cw_hac_lags": lags}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sample", choices=["calibration", "holdout"])
     ap.add_argument("--box", default="gate")
+    ap.add_argument("--variant", choices=["", "ai2", "s1a"], default="", help="detector swap or S1A-only counts")
+    ap.add_argument("--reopen", help="reason for opening the holdout a second time")
     a = ap.parse_args()
+    v = f"_{a.variant}" if a.variant else ""
     lo, hi = CALIBRATION if a.sample == "calibration" else HOLDOUT
-    d = frame(hi, a.box)
     if a.sample == "holdout":
-        head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-        with open(RESULTS / "holdout_log.csv", "a", encoding="utf-8") as f:
-            f.write(f"{dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')},h1_{a.box},{head}\n")
+        open_holdout(f"h1_{a.box}{v}", a.reopen)
+    d = frame(hi, a.box, variant=v)
     d = d[d.index <= pd.Timestamp(hi)]
     o = expanding(d, pd.Timestamp(lo))
     win = d[(d.index >= pd.Timestamp(lo))]
-    out = {"box": a.box, "sample": [lo, hi], **score(o),
+    out = {"box": a.box, "variant": a.variant, "sample": [lo, hi], **score(o),
            "spearman_matched": float(win.sar_rate.corr(win.pw_today, method="spearman")),
            "pearson_log_matched": float(win.sar.corr(np.log1p(win.pw_today)))}
     print(json.dumps(out, indent=2))
-    (RESULTS / f"h1_{a.sample}_{a.box}.json").write_text(json.dumps(out, indent=2))
-    o.to_csv(RESULTS / f"h1_{a.sample}_{a.box}_forecasts.csv")
+    (RESULTS / f"h1_{a.sample}_{a.box}{v}.json").write_text(json.dumps(out, indent=2))
+    o.to_csv(RESULTS / f"h1_{a.sample}_{a.box}{v}_forecasts.csv")
     return 0
 
 

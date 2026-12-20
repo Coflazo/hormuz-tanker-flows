@@ -1,7 +1,7 @@
-"""Builds the analysis panels from data/raw and cuts them at the paper's cutoff, the only place that happens.
+"""I build the analysis panels from data/raw here and cut them at the paper's cutoff. No other script cuts the data.
 
-Writes three files to data/interim: a trading-day market panel, daily PortWatch counts for each chokepoint,
-and a weekly Dutch petrol panel for H4. Roll handling follows amendment A1 in prereg/PREREGISTRATION.md.
+Three files go to data/interim: a trading-day market panel, daily PortWatch counts for each chokepoint and a weekly
+Dutch petrol panel for H4. For how rolls are treated see amendment A1 in prereg/PREREGISTRATION.md.
 """
 import re
 import sys
@@ -27,9 +27,10 @@ def eia(name):
 
 
 def cftc():
-    """Managed money net long as a share of open interest, dated on the Friday it is published, not the Tuesday it covers."""
+    """This is the managed money net long over open interest. CFTC posts Tuesday's numbers on Friday at 15:30 New York
+    time, when London has already closed, so Monday's close is the first that sees them."""
     c = pd.read_csv(RAW / "cftc_disagg_crude.csv", dtype={"CFTC_Contract_Market_Code": str})
-    c["avail"] = pd.to_datetime(c["Report_Date_as_YYYY-MM-DD"]) + pd.Timedelta(days=3)
+    c["avail"] = pd.to_datetime(c["Report_Date_as_YYYY-MM-DD"]) + pd.Timedelta(days=6)
     c["mm_net"] = (c["M_Money_Positions_Long_All"] - c["M_Money_Positions_Short_All"]) / c["Open_Interest_All"]
     out = {}
     for code, name in [("067651", "cot_mm_net_wti"), ("06765T", "cot_mm_net_brent")]:
@@ -59,6 +60,7 @@ def market():
                      parse_dates=["Date"], index_col="Date")["USD"].sort_index()
     df["eurusd"] = fx.reindex(idx, method="ffill", tolerance=pd.Timedelta(days=4))
     stocks = eia("us_crude_stocks_weekly")
+    stocks.index = stocks.index + pd.Timedelta(days=5)  # week to Friday, published the next Wednesday morning
     df["us_crude_stocks"] = stocks.reindex(idx, method="ffill")
     for name, s in cftc().items():
         df[name] = s.reindex(idx, method="ffill")
@@ -67,20 +69,27 @@ def market():
     # trading day of each month. That day's futures return is swapped for the Dated Brent return (amendment A1).
     month = df.index.to_period("M")
     df["roll"] = np.r_[True, month[1:] != month[:-1]]
+    # On a roll day Dated Brent needs a print on both days, or the return is left unknown. A London holiday
+    # next to a roll would otherwise give a two-day move, or none at all.
     lb, ld = np.log(df["brent_f1"]).diff(), np.log(df["dated_brent"]).diff()
     df["brent_ret"] = lb.where(~df["roll"], ld)
     df["dfl"] = df["dated_brent"] - df["brent_f1"]
-    df["dfl_chg"] = df["dfl"].diff().where(~df["roll"])
     df["crack"] = df["rbob_bbl"] - df["brent_f1"]
-    df["crack_chg"] = df["crack"].diff().where(~df["roll"])
+    # Every other change comes from forward filled levels. A missing print then moves the change to the next day,
+    # where a diff of the raw level would lose two days of it.
+    ff = df.ffill()
+    df["dfl_chg"] = (ff["dated_brent"] - ff["brent_f1"]).diff().where(~df["roll"])
+    df["crack_chg"] = (ff["rbob_bbl"] - ff["brent_f1"]).diff().where(~df["roll"])
     df["wti_c1c2"] = df["wti_c1"] - df["wti_c2"]
     df["wti_c1c4"] = df["wti_c1"] - df["wti_c4"]
-    df["ovx_chg"] = df["ovx"].diff()
-    df["gpr_chg"] = df["gpr"].diff()
-    df["dxy_ret"] = np.log(df["dxy"]).diff()
-    df["tnx_chg"] = df["tnx"].diff()
-    eq = pd.concat({t: np.log(yahoo(t, "Adj Close")).diff() for t in TANKERS}, axis=1).reindex(idx)
-    df["tanker_ret"] = eq.mean(axis=1)  # equal weight over the names that traded that day
+    df["ovx_chg"] = ff["ovx"].diff()
+    df["gpr_chg"] = ff["gpr"].diff()
+    df["dxy_ret"] = np.log(ff["dxy"]).diff()
+    df["tnx_chg"] = ff["tnx"].diff()
+    # Prices go on the Brent calendar before the diff, so a day one stock missed still gets its return.
+    eq = pd.concat({t: np.log(yahoo(t, "Adj Close")) for t in TANKERS}, axis=1).sort_index()
+    eq = eq.reindex(eq.index.union(idx)).ffill().reindex(idx).diff()
+    df["tanker_ret"] = eq.mean(axis=1)  # equal weight over the names listed that day
     return df
 
 
@@ -99,7 +108,7 @@ def petrol_nl(daily):
     p = pd.DataFrame({"date": pd.to_datetime(w.iloc[3:, 0], errors="coerce"),
                       "euro95_eur_1000l": pd.to_numeric(w.iloc[3:, col], errors="coerce")}).dropna()
     p = p[(p["date"] >= START) & (p["date"] <= CUTOFF)].sort_values("date").set_index("date")
-    # Bulletin prices are those in force on the Monday, so Brent is averaged over the week before it.
+    # Prices in the bulletin are Monday's, so Brent gets the week before that Monday.
     brent_eur = (daily["dated_brent"] / daily["eurusd"]).dropna()
     p["brent_eur_bbl"] = [brent_eur.loc[d - pd.Timedelta(days=7):d - pd.Timedelta(days=1)].mean() for d in p.index]
     return p
@@ -115,6 +124,11 @@ def main():
     rolls_per_year = daily["roll"].groupby(daily.index.year).sum()
     assert rolls_per_year.loc[2018:2025].eq(12).all(), rolls_per_year
     assert daily["brent_ret"].abs().max() < 0.5
+    # Checks that the jump really lands on the flagged day and not one either side.
+    gap = (np.log(daily["brent_f1"]).diff() - np.log(daily["dated_brent"]).diff()).abs().loc[:"2025"]
+    at = np.flatnonzero(daily["roll"].loc[:"2025"].to_numpy())
+    med = {k: np.nanmedian(gap.iloc[np.clip(at + k, 1, len(gap) - 1)]) for k in (-1, 0, 1)}
+    assert med[0] > 1.3 * max(med[-1], med[1]), med
     daily.to_parquet(INTERIM / "panel_daily.parquet")
     pw.to_parquet(INTERIM / "portwatch.parquet", index=False)
     nl.to_parquet(INTERIM / "panel_weekly_nl.parquet")

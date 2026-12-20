@@ -11,6 +11,10 @@ namespace hormuz {
 KalmanResult kalman(const StateSpace& ss, const Matrix& y, bool smooth, int burn) {
     const int n = static_cast<int>(y.rows()), p = static_cast<int>(y.cols()), m = static_cast<int>(ss.T.rows());
     if (ss.Z.rows() != p || ss.Z.cols() != m) throw std::invalid_argument("Z must be p x m");
+    // Release builds drop Eigen's own size asserts, so a short d or H would be read past its end.
+    if (n < 1 || ss.T.cols() != m || ss.Q.rows() != m || ss.Q.cols() != m || ss.H.rows() != p || ss.H.cols() != p ||
+        ss.P0.rows() != m || ss.P0.cols() != m || ss.c.size() != m || ss.d.size() != p || ss.a0.size() != m)
+        throw std::invalid_argument("state space sizes disagree, or y is empty");
     const double nan = std::numeric_limits<double>::quiet_NaN();
     const Matrix I = Matrix::Identity(m, m);
 

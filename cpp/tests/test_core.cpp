@@ -4,7 +4,9 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <limits>
 #include <random>
+#include <stdexcept>
 
 using namespace hormuz;
 
@@ -34,8 +36,20 @@ void test_cfar() {
     check(dets.size() == 1, "cfar finds exactly the one hull");
     if (!dets.empty()) {
         check(std::abs(dets[0].row - 100) < 1 && std::abs(dets[0].col - 97) < 1, "cfar centroid on the hull");
-        check(std::abs(dets[0].length_m - 300) < 40, "cfar length within 40 m of 300 m");
+        check(std::abs(dets[0].length_m - 300) < 1, "cfar length is 300 m");
+        check(std::abs(dets[0].width_m - 60) < 1, "cfar width is 60 m");
     }
+    // A bright bridge on the last 3 columns must not stretch the hull.
+    for (int r = 99; r <= 101; ++r)
+        for (int c = 102; c < 105; ++c) img[r * cols + c] = 10.0f;
+    const auto bright = cfar_detect(img.data(), water.data(), rows, cols, CfarParams{});
+    check(bright.size() == 1 && std::abs(bright[0].length_m - 300) < 1, "cfar length ignores a bright bridge");
+}
+
+template <class F>
+bool throws(F f) {
+    try { f(); } catch (const std::invalid_argument&) { return true; }
+    return false;
 }
 
 void test_kalman() {
@@ -64,6 +78,17 @@ void test_ols_and_rw() {
     const Vector p = romano_wolf(t_obs, Matrix::Constant(999, 3, 5.0));
     check(std::abs(p(0) - 0.001) < 1e-12, "romano-wolf floor is 1/(B+1)");
     check(p(1) == 1.0 && p(2) == 1.0, "romano-wolf gives p=1 when the null draw always exceeds");
+    const Vector nan_t = (Vector(2) << std::numeric_limits<double>::quiet_NaN(), 0.5).finished();
+    check(throws([&] { romano_wolf(nan_t, Matrix::Ones(99, 2)); }), "romano-wolf refuses a NaN t");
+    Matrix nan_draws = Matrix::Constant(99, 1, 0.1);
+    nan_draws(0, 0) = std::numeric_limits<double>::quiet_NaN();
+    check(std::abs(romano_wolf(Vector::Constant(1, 1.0), nan_draws)(0) - 0.02) < 1e-12, "a NaN draw counts as exceeding");
+    check(throws([&] { ols_hac(X, Vector::Ones(5), 1); }), "ols refuses y shorter than X");
+    Matrix Xz = X;
+    Xz.col(1).setZero();
+    check(throws([&] { ols_hac(Xz, y, 1); }), "ols refuses an all-zero regressor");
+    check(throws([&] { spa_test(Matrix(0, 1), 99, 5.0, 1); }), "spa refuses an empty sample");
+    check(throws([&] { stationary_bootstrap_indices(0, 5.0, 1); }), "bootstrap refuses n = 0");
 }
 
 void test_hamilton() {
@@ -72,6 +97,12 @@ void test_hamilton() {
     const Matrix P = (Matrix(2, 2) << 0.9, 0.1, 0.3, 0.7).finished();
     const auto r = hamilton_filter(y, Vector::Zero(2), Vector::Ones(2), P);
     check(std::abs(r.filtered(29, 0) - 0.75) < 1e-9, "hamilton returns ergodic probabilities when regimes match");
+    // y = 4 sits 40 sd from both regimes, so every density underflows in linear space.
+    const auto far = hamilton_filter((Vector(3) << 0, 4, 0).finished(), Vector::Zero(2), Vector::Constant(2, 0.1), P);
+    check(std::isfinite(far.loglik) && far.smoothed.allFinite(), "hamilton survives a point far from every regime");
+    const Matrix absorbing = (Matrix(2, 2) << 1, 0, 0.5, 0.5).finished();
+    const auto ab = hamilton_filter(y, Vector::Zero(2), Vector::Ones(2), absorbing);
+    check(ab.smoothed.allFinite(), "hamilton smoother handles a regime it can't reach");
 }
 
 void test_particle() {

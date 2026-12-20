@@ -5,16 +5,13 @@ Asymmetric error-correction model after Borenstein, Cameron and Gilbert (1997) o
 with the commit it ran from, since the pre-registration allows opening the holdout once.
 """
 import argparse
-import datetime as dt
 import json
-import subprocess
 import sys
 
-import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 
-from config import CALIBRATION, HOLDOUT, INTERIM, RESULTS
+from config import CALIBRATION, HOLDOUT, INTERIM, RESULTS, open_holdout
 
 BBL_PER_1000L = 6.28981
 SPEC = RESULTS / "h4_spec.json"
@@ -77,21 +74,21 @@ def calibration():
     print(json.dumps(out, indent=2))
 
 
-def holdout():
+def holdout(reopen=None):
     spec = json.loads(SPEC.read_text())
-    head = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    head = open_holdout("h4", reopen)
     nl = load()
     # Lags need a few weeks of 2025 in front of the first 2026 row; the estimate itself only uses 2026 rows.
     d = design(nl.loc[:HOLDOUT[1]], spec["k"], spec["m"], spec["cointegration"]).loc[HOLDOUT[0]:HOLDOUT[1]]
     out = {"sample": HOLDOUT, "spec_from": str(SPEC.name), "commit": head, **report(fit(d, spec["hac_lags"]), spec["k"])}
     (RESULTS / "h4_holdout.json").write_text(json.dumps(out, indent=2))
-    with open(RESULTS / "holdout_log.csv", "a", encoding="utf-8") as f:
-        f.write(f"{dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')},h4,{head}\n")
     print(json.dumps(out, indent=2))
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("sample", choices=["calibration", "holdout"])
-    {"calibration": calibration, "holdout": holdout}[ap.parse_args().sample]()
+    ap.add_argument("--reopen", help="reason for opening the holdout a second time")
+    a = ap.parse_args()
+    calibration() if a.sample == "calibration" else holdout(a.reopen)
     sys.exit(0)

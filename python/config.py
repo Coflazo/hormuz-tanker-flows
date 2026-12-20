@@ -23,3 +23,22 @@ AOIS = {
 
 # The chokepoints we compare Hormuz with, spelled the way PortWatch spells them.
 CHOKEPOINTS = ["Strait of Hormuz", "Malacca Strait", "Bab el-Mandeb Strait", "Suez Canal", "Cape of Good Hope"]
+
+
+def open_holdout(key, reopen=None):
+    """Opens the 2026 sample for one test and logs it. Refuses on uncommitted code or a second opening."""
+    import datetime as dt
+    import subprocess
+    git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, cwd=ROOT)
+    # Result files are written by these very runs, so they don't count as uncommitted code.
+    st, head = git("status", "--porcelain", "--", ".", ":(exclude)results"), git("rev-parse", "HEAD")
+    if st.returncode or head.returncode or st.stdout.strip():
+        raise SystemExit("holdout needs every change committed first:\n" + st.stdout + st.stderr)
+    log = RESULTS / "holdout_log.csv"
+    seen = {line.split(",")[1] for line in log.read_text(encoding="utf-8").splitlines() if line} if log.exists() else set()
+    if key in seen and not reopen:
+        raise SystemExit(f"{key} was opened before. Pass --reopen REASON to open it again, and say why in the paper.")
+    with open(log, "a", encoding="utf-8") as f:
+        now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        f.write(f"{now},{key},{head.stdout.strip()},{(reopen or '').replace(',', ';')}\n")
+    return head.stdout.strip()

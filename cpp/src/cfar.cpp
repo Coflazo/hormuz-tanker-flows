@@ -4,6 +4,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <deque>
 #include <stdexcept>
 
@@ -45,27 +46,32 @@ struct Integral {
 
 Detection measure(const std::vector<int>& idx, const float* img, int cols, double pixel_m) {
     // We weight by linear power so the centroid sits on the bright hull and not on its faint sidelobes.
-    double wsum = 0, mr = 0, mc = 0, peak = -1e30, mean_db = 0;
+    double wsum = 0, mr = 0, mc = 0, peak = -std::numeric_limits<double>::infinity(), mean_db = 0;
     for (const int k : idx) {
         const double w = std::pow(10.0, img[k] / 10.0);
         wsum += w; mr += w * (k / cols); mc += w * (k % cols);
         peak = std::max(peak, double(img[k])); mean_db += img[k];
     }
     mr /= wsum; mc /= wsum;
+    // I measure the shape from unweighted pixel moments about their own mean. Around the power weighted centre a bright bridge at one end of the hull
+    // would add to the spread and make the ship look longer.
+    const double n = static_cast<double>(idx.size());
+    double ur = 0, uc = 0;
+    for (const int k : idx) { ur += k / cols; uc += k % cols; }
+    ur /= n; uc /= n;
     double crr = 0, ccc = 0, crc = 0;
     for (const int k : idx) {
-        const double dr = k / cols - mr, dc = k % cols - mc;
+        const double dr = k / cols - ur, dc = k % cols - uc;
         crr += dr * dr; ccc += dc * dc; crc += dr * dc;
     }
-    const double n = static_cast<double>(idx.size());
     crr /= n; ccc /= n; crc /= n;
     const double tr = crr + ccc, disc = std::sqrt(std::max(0.0, (crr - ccc) * (crr - ccc) / 4 + crc * crc));
     const double l1 = tr / 2 + disc, l2 = std::max(0.0, tr / 2 - disc);
     Detection d;
     d.row = mr; d.col = mc; d.pixels = static_cast<int>(idx.size());
-    // A uniform bar of length L has variance L^2/12 along its axis, and we add one pixel for the footprint of the sampling.
-    d.length_m = (std::sqrt(12.0 * l1) + 1.0) * pixel_m;
-    d.width_m = (std::sqrt(12.0 * l2) + 1.0) * pixel_m;
+    // L pixels in a row have variance (L^2 - 1) / 12 along the row, so L = sqrt(12 var + 1).
+    d.length_m = std::sqrt(12.0 * l1 + 1.0) * pixel_m;
+    d.width_m = std::sqrt(12.0 * l2 + 1.0) * pixel_m;
     d.orientation_rad = 0.5 * std::atan2(2 * crc, ccc - crr);
     d.peak = peak; d.mean = mean_db / n;
     return d;

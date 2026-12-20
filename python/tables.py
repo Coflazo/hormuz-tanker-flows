@@ -49,32 +49,39 @@ def h1():
         return None
     return table("[Caption.]", "tab:h1", "lrrrrr",
                  "Sample & Forecasts & OOS $R^2$ & Clark--West $t$ & $p$ (one-sided) & Spearman, same day", rows,
-                 "Target: mean PortWatch tanker transits over days $d+1$ to $d+7$. Benchmark: their mean over the "
-                 "7 days to $d$. Expanding window.")
+                 "Target: mean PortWatch tanker transits over days $d+1$ to $d+7$. Benchmark: OLS on their mean "
+                 "over the 7 days to $d$. Challenger: the same plus the SAR log rate on day $d$. Expanding window, "
+                 "fitted only on rows whose target was known by day $d$.")
 
 
 def h3():
     cal, hold = c("h3_calibration_gate.csv"), c("h3_holdout_gate.csv")
     if cal is None:
         return None
-    rows = []
-    for k, r in cal.iterrows():
-        s = SCALE[r.outcome]
-        row = [NAMES[r.outcome] if r.h == 1 else "", f"{r.h}",
-               f"${r.beta * s:.3f}{star(r.p_romano_wolf)}$", f"({r.se_hac * s:.3f})", f"{r.p_romano_wolf:.2f}"]
-        if hold is not None:
-            q = hold.iloc[k]
-            row += [f"${q.beta * s:.3f}{star(q.p_romano_wolf)}$", f"({q.se_hac * s:.3f})", f"{q.p_romano_wolf:.2f}"]
-        rows.append(row)
-    cols, head = "lrrrr", "Outcome & $h$ & $\\hat\\beta_h$ & s.e. & RW $p$"
+    def cells(r, outcome):
+        s = SCALE[outcome]
+        return [f"${r.beta * s:.3f}{star(r.p_romano_wolf)}$", f"({r.se_hac * s:.3f})", f"{r.p_romano_wolf:.2f}",
+                f"{r.p_la:.2f}"]
     if hold is not None:
-        cols += "rrr"
-        head = ("& & \\multicolumn{3}{c}{Calibration 2019--2025} & \\multicolumn{3}{c}{Holdout 2026} \\\\\n"
-                "    \\cmidrule(lr){3-5}\\cmidrule(lr){6-8}\n    " + head + " & $\\hat\\beta_h$ & s.e. & RW $p$")
+        hold = hold.set_index(["outcome", "h"])
+    rows = []
+    for _, r in cal.iterrows():
+        row = [NAMES[r.outcome] if r.h == 1 else "", f"{r.h}", *cells(r, r.outcome)]
+        if hold is not None:
+            row += cells(hold.loc[(r.outcome, r.h)], r.outcome)
+        rows.append(row)
+    sub = "$\\hat\\beta_h$ & s.e. & RW $p$ & LA $p$"
+    cols, head = "lrrrrr", "Outcome & $h$ & " + sub
+    if hold is not None:
+        cols += "rrrr"
+        head = ("& & \\multicolumn{4}{c}{Calibration 2019--2025} & \\multicolumn{4}{c}{Holdout 2026} \\\\\n"
+                "    \\cmidrule(lr){3-6}\\cmidrule(lr){7-10}\n    " + head + " & " + sub)
     return table("[Caption.]", "tab:h3", cols, head, rows,
                  "Response over $h$ trading days to a one standard deviation flow surprise. Newey--West errors "
                  "with $h+5$ lags. RW $p$: Romano--Wolf stepdown over all 20 tests, 2,000 stationary bootstrap "
-                 "draws. $^{*}$ survives at 5\\% family-wise.")
+                 "draws, one-sided against $\\beta_h<0$ for the first four outcomes and two-sided for tankers. "
+                 "LA $p$: the same test with White errors after adding 5 lags of the surprise and every control "
+                 "(Montiel Olea and Plagborg-M{\\o}ller). $^{*}$ survives at 5\\% family-wise.")
 
 
 def h5():
