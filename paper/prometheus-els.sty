@@ -11,6 +11,9 @@
 \RequirePackage{booktabs,threeparttable,tabularx}
 \RequirePackage[detect-all,group-separator={,}]{siunitx}
 \RequirePackage{float}
+% A page of floats alone has to be at least 80% full, so no figure ends up alone on a page.
+\renewcommand{\topfraction}{0.85}\renewcommand{\bottomfraction}{0.6}\renewcommand{\textfraction}{0.12}
+\renewcommand{\floatpagefraction}{0.8}\setcounter{topnumber}{3}\setcounter{totalnumber}{4}
 \RequirePackage{subcaption}
 \RequirePackage{enumitem}
 \RequirePackage{listings}

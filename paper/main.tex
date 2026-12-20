@@ -4,7 +4,7 @@
 \usepackage{prometheus-els}
 \addbibresource{references.bib}
 \addbibresource{refs_manual.bib}
-\myfooter[L]{Prometheus Capital, Commodities Desk \textbar\ Monthly paper, 16 December 2026}
+\myfooter[L]{Prometheus Capital, Commodities Desk \textbar\ Monthly paper, 18 December 2026}
 
 \newcommand{\slot}[2]{\IfFileExists{#1}{#2}{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\centering\small\color{pcwarm}
   waiting for \texttt{\detokenize{#1}}}}\par}}
@@ -66,9 +66,9 @@ that, and Section~\ref{sec:outlook} says what we would need to catch one.
 
 \section{Market fundamentals}
 \label{sec:market}
-Table~\ref{tab:shock} sets out the size of the shock, from the International Energy Agency (IEA) and from our own data. After the war began on
-28 February 2026, the IEA saw the flow through the strait drop to about a seventh of its old 20 million barrels a day
-(mb/d) over the spring, and it was still under half by August \parencite{iea2026june,iea2026sep}. On 11 March the
+Table~\ref{tab:shock} sets out the size of the shock, from the International Energy Agency (IEA) and from our own data. In the IEA's figures the flow
+through the strait fell, after the war began on 28 February 2026, to about a seventh of its old 20 million barrels a
+day (mb/d) over the spring, and by August it was still below half \parencite{iea2026june,iea2026sep}. On 11 March the
 IEA's member countries agreed the largest stock release in its history. Saudi Arabia and the United Arab Emirates sent
 crude around the strait by pipeline, to Yanbu on the Red Sea and to Fujairah on the Gulf of Oman, until attacks on both
 routes in late summer cut what they could ship.
@@ -81,7 +81,7 @@ hull is there either way (Figure~\ref{fig:flow}). Brent moved with the
 flows. It gained 63\% in March, gave all of it back by early July, when a few more tankers were getting through, rose
 again once the bypass routes came under attack and closed the year 19\% above its level the day before the war.
 
-\begin{table}[H]
+\begin{table}[tbp]
   \centering\small
   \caption{The shock in numbers.}\label{tab:shock}
   \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
@@ -108,7 +108,7 @@ the two bypass outlets, and Ras Tanura and Kharg cover the terminals where Saudi
 the Gulf. Malacca, far down the route to Asia, is our placebo, because the ships there should tell prices nothing
 about Hormuz.
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
   \slot{figures/areas.pdf}{\includegraphics[width=\linewidth]{figures/areas.pdf}}
   \caption{The six boxes we watch, as fixed in the pre-registration. Malacca is the placebo.}
@@ -116,7 +116,7 @@ about Hormuz.
   \label{fig:areas}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
   \slot{figures/flow_portwatch.pdf}{\includegraphics[width=\linewidth]{figures/flow_portwatch.pdf}}
   \caption{PortWatch tanker transits through Hormuz (top) and our radar count in the gate box (bottom), as the log
@@ -134,7 +134,7 @@ find has it after that. Amendment A1 put the Dated minus
 front spread in its place, which also sits closer to the Brent contract we trade, and up to that date we still run
 the WTI version as a check.
 
-\begin{table}[H]
+\begin{table}[tbp]
   \centering\small
   \caption{Curve, positioning and options in calibration and in 2026.}\label{tab:curve}
   \begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{0.3\linewidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
@@ -153,14 +153,14 @@ the WTI version as a check.
   \source{Own calculations from EIA, Yahoo Finance, CFTC and Cboe data.}
 \end{table}
 
-\slot{figures/curve.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/curve.pdf}
+\slot{figures/curve.pdf}{\begin{figure}[tbp]\centering\includegraphics[width=\linewidth]{figures/curve.pdf}
   \caption{Front-month Brent (top) and Dated Brent minus the front future (bottom).}\source{EIA; ICE via Yahoo
   Finance.}\label{fig:curve}\end{figure}}
 
 \subsection{Positioning}
 The CFTC reports on the NYMEX Brent last day future rather than ICE Brent itself, and managed money in it stayed near
 flat through the war, with its biggest net long of 2026 in January (Table~\ref{tab:curve}, Figure~\ref{fig:cot}).
-\slot{figures/cot.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/cot.pdf}
+\slot{figures/cot.pdf}{\begin{figure}[tbp]\centering\includegraphics[width=\linewidth]{figures/cot.pdf}
   \caption{Managed money net long as a share of open interest, NYMEX Brent last day and WTI.}\source{CFTC
   disaggregated Commitments of Traders.}\label{fig:cot}\end{figure}}
 
@@ -218,7 +218,7 @@ training, it sees the two previous passes over the same orbit as extra channels,
 length that we cut at the same 230 m (amendment A2). Both detectors feed the same filters, the same index and the
 same tests.
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
   \begin{tikzpicture}[x=0.8cm,pcbox/.append style={text width=20mm}]
     \node[pcdata] (s1) at (0, 0) {Sentinel-1 RTC\\Planetary Computer};
@@ -246,7 +246,7 @@ same tests.
   \label{fig:pipeline}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[tbp]
   \centering
   \slot{figures/sar_gate.pdf}{\includegraphics[width=\linewidth]{figures/sar_gate.pdf}}
   \caption{Two Sentinel-1 images of the gate from the same orbit track, VV backscatter from $-26$ to $-2$ dB. Every
@@ -256,7 +256,7 @@ same tests.
   \label{fig:sar}
 \end{figure}
 
-\slot{figures/lanes.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/lanes.pdf}
+\slot{figures/lanes.pdf}{\begin{figure}[tbp]\centering\includegraphics[width=\linewidth]{figures/lanes.pdf}
   \caption{CFAR detections per scene in each 100 m cell, on a log scale. The shipping lanes at the gate and at Malacca
     come out of the radar alone, with no AIS input.}\source{Copernicus Sentinel-1 via Microsoft Planetary Computer; own CFAR detections,
   2017 to 2025, static targets removed.}\label{fig:lanes}\end{figure}}
@@ -303,7 +303,7 @@ holds five lags of the outcome and the controls of the pre-registration: the cha
 \textcite{caldara2022}, the change in OVX, the level of Dated minus front, the dollar index return and the change in
 the US 10-year yield. A drop in tanker traffic should raise Brent, Dated minus front, OVX and the petrol crack, so for
 these four outcomes we test $\beta_h < 0$, and for the tanker equity basket we test both ways. Five outcomes at four
-horizons make 20 tests, which we correct together with the Romano-Wolf stepdown \parencite{romano2005}, using
+horizons make 20 tests, which we correct together with the Romano-Wolf stepdown \parencite{romano2005} for the reason \ref{app:union} gives, using
 Newey-West errors with $h + 5$ lags \parencite{newey1987} and the lag-augmented errors of \textcite{montielolea2021}
 as a second check. The pre-registration says that H3 fails if no test survives Romano-Wolf in the holdout, and that
 such a result is the main finding.
@@ -318,10 +318,10 @@ equities over the next month that the controls did not already carry.
 Figure~\ref{fig:flow} shows why. The local level was fitted on seven years of steady traffic, where the drift variance $q$ came out
 at $1.2 \times 10^{-5}$ against an image noise $h$ of 0.22, so when the count halved in March the filter took the rest
 of the year to follow it. On 55\% of image days from March to December the surprise was below $-1$, against 15\% in
-calibration, so it stopped being news about the next tanker and became a slow signal of the war itself, which Brent
+calibration (\ref{app:ll}), so it stopped being news about the next tanker and became a slow signal of the war itself, which Brent
 had taken in during the first days of March.
 \slot{tables/h3.tex}{\input{tables/h3.tex}}
-\slot{figures/irf.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/irf.pdf}
+\slot{figures/irf.pdf}{\begin{figure}[tbp]\centering\includegraphics[width=\linewidth]{figures/irf.pdf}
   \caption{Local projection estimates of $\beta_h$ with 95\% Newey-West bands, calibration and holdout.}\label{fig:irf}\end{figure}}
 
 \subsection{Can it be traded? (H5)}
@@ -335,7 +335,8 @@ drawdown.
 The rule lost money. It traded 36 times in 2026 and was in the market on 178 of 241 days, for a total log return of
 $-0.170$, a Sharpe ratio of $-0.35$ and a largest drawdown of 0.566 in log terms, while buy and hold had a Sharpe ratio
 of 0.79 (Table~\ref{tab:h5}). With the surprise mostly below $-1$, the rule was long Brent on 77 to 86\% of days from
-March to June, right through the fall from \$118 to \$72. H5 fails as well: neither SPA test comes close to rejecting, and the deflated Sharpe probability is 0.37.
+March to June, right through the fall from \$118 to \$72, and with neither SPA test close to rejecting and a deflated Sharpe
+probability of 0.37, H5 fails as well.
 \slot{tables/h5.tex}{\input{tables/h5.tex}}
 
 \subsection{Petrol at the pump (H4)}
@@ -381,7 +382,7 @@ Before we opened any outcome data we wrote the hypotheses, tests and samples int
 twice, because the first run stopped on a time-out from the GFW server before it wrote any result. And
 \nolinkurl{results/trials.csv} keeps every trading rule we ever tried, which gives the trial count for the deflated
 Sharpe ratio \parencite{bailey2014}. Table~\ref{tab:amend} lists the four amendments, all of them written before the holdout was
-opened.
+opened, and Table~\ref{tab:data} the raw files behind every number, with where and when we downloaded each.
 
 \begin{table}[H]
   \centering\small
@@ -402,6 +403,8 @@ opened.
   \end{tabularx}
 \end{table}
 
+\slot{tables/data.tex}{\input{tables/data.tex}}
+
 \subsection{Detector}\label{app:detector}
 The two listings below are the CFAR test at the heart of the C++ core, from \nolinkurl{cpp/src/cfar.cpp}, and the
 Romano-Wolf stepdown over the bootstrap draws, from \nolinkurl{cpp/src/inference.cpp}.
@@ -410,14 +413,100 @@ Romano-Wolf stepdown over the bootstrap draws, from \nolinkurl{cpp/src/inference
 
 \lstinputlisting[language=C++,firstline=110,lastline=137,firstnumber=110]{../cpp/src/inference.cpp}
 
-\subsection{Data}
-\slot{tables/data.tex}{\input{tables/data.tex}}
+
+\section{Statistical foundations}\label{app:stats}
+Here we work out the probability and statistics behind our tests from first principles and check each result
+against our own numbers \parencite{rice2007,casella2002}.
+
+\subsection{Why 20 tests need a correction}\label{app:union}
+Call $A_i$ the event that test $i$ rejects a true null at level $\alpha$, so that by the union bound the chance of
+at least one wrong rejection among $m$ tests is at most
+\begin{equation}
+  P\Big(\bigcup_{i=1}^{m} A_i\Big) \le \sum_{i=1}^{m} P(A_i) = m\alpha .
+\end{equation}
+For our $m = 20$ local projections at $\alpha = 0.05$ the bound is 1, and even for independent tests the chance of at
+least one false rejection is $1 - 0.95^{20} = 0.64$. Testing each one at $\alpha/m = 0.0025$, as Bonferroni does,
+brings the bound back to 0.05. The Romano-Wolf stepdown keeps that guarantee but bootstraps the joint distribution of
+the 20 statistics, so tests that move together cost less than under Bonferroni \parencite{romano2005}. With 20 true
+nulls we expect $20 \times 0.05 = 1$ of them below 0.05, and that is what the block permutation found in calibration.
+
+\subsection{Overlapping returns and the long-run variance}\label{app:lrv}
+By the central limit theorem $\sqrt{T}(\bar x - \mu)$ is close to normal for large $T$. For a dependent series,
+though, its variance is not just $\gamma_0$. Writing $\gamma_k$ for the autocovariance at lag $k$,
+\begin{equation}
+  \operatorname{Var}\Big(\sum_{t=1}^{T} x_t\Big) = T\gamma_0 + 2\sum_{k=1}^{T-1} (T-k)\,\gamma_k ,
+\end{equation}
+and dividing by $T$ gives the long-run variance
+\begin{equation}
+  \lim_{T\to\infty} \operatorname{Var}(\sqrt{T}\,\bar x) = \gamma_0 + 2\sum_{k=1}^{\infty}\gamma_k .
+\end{equation}
+Two $h$-day returns that start $k$ days apart share $h-k$ days, and with independent daily returns of variance
+$\sigma^2$ every shared day adds $\sigma^2$ to their covariance, so
+\begin{equation}
+  \gamma_k = (h-k)\,\sigma^2 \quad (k < h), \qquad \gamma_0 + 2\sum_{k=1}^{h-1}\gamma_k = h^2\sigma^2 ,
+\end{equation}
+which is $h$ times the plain variance $\gamma_0 = h\sigma^2$. At $h = 20$ a standard error that ignores the overlap
+is too small by a factor of $\sqrt{20} \approx 4.5$. Newey-West estimates this sum with Bartlett weights
+$1 - k/(L+1)$, which keep the estimate positive, and we use the registered $L = h + 5$ lags \parencite{newey1987}.
+
+\subsection{How noisy one image is}\label{app:delta}
+If the number of ships $y$ in an image were Poisson with mean $\mu$, the delta method would give
+\begin{equation}
+  \operatorname{Var}(\log y) \approx \Big(\frac{1}{\mu}\Big)^{2} \operatorname{Var}(y) = \frac{1}{\mu} .
+\end{equation}
+The gate averaged 8.82 detections an image day over 2019 to 2025, so counting noise alone would put the image noise
+near $1/8.82 = 0.11$. Maximum likelihood put $h$ at 0.22, about twice that. The counts are overdispersed: ships arrive
+in groups, and the detector adds misses and false alarms of its own.
+
+\subsection{The likelihood of the local level model}\label{app:ll}
+Run on the local level model, the Kalman filter gives a one-step forecast for each image day, with an error $v_t$
+and a variance $F_t$ that both depend on $q$ and $h$, and since each $v_t$ is normal given the past, the
+log-likelihood splits into one term per image day,
+\begin{equation}
+  \ell(q, h) = -\frac{1}{2}\sum_{t} \Big(\log 2\pi F_t + \frac{v_t^2}{F_t}\Big),
+\end{equation}
+which we maximise over the calibration days \parencite{harvey1990,durbin2012}. Maximum likelihood is consistent here
+and its variance approaches the Cram\'er-Rao bound as the sample grows, but seven years without a break tell it
+nothing about how fast the level can move in a war.
+
+If the model holds, the flow surprise $s_t = v_t/\sqrt{F_t}$ is standard normal, and a share $\Phi(-1) = 0.159$ of
+days should fall below $-1$. In calibration 95 of 645 days did, a share of 0.147, and a binomial test gives
+$p = 0.45$, so the model fits the years it was fitted on. From March to December 2026 it was 79 of 144 days, a share
+of 0.549, which is $z = 12.8$ standard errors above 0.159, with a binomial $p$ below $10^{-26}$. Over those months
+the surprise had mean $-1.18$ and standard deviation 2.39, against 0.05 and 1.00 in calibration
+(Figure~\ref{fig:surprise}).
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/surprise.pdf}
+  \caption{The flow surprise at the gate against the standard normal it should follow, in calibration and in the
+    war months. The vertical line marks $-1$, the threshold of the trading rule.}
+  \source{Own Sentinel-1 counts and local level fit.}
+  \label{fig:surprise}
+\end{figure}
+
+\subsection{One-sided tests and the wrong sign}\label{app:np}
+For a normal statistic $t$ with mean $\delta$, a null $\delta = 0$ and alternatives $\delta < 0$, the Neyman-Pearson
+lemma gives the same most powerful test for every $\delta < 0$: reject when $t < -1.645$ at the 5\% level. The
+registered H3 alternative is that a drop in traffic raises Brent, the Dated spread, OVX and the crack, so
+$\beta_h < 0$ for those four. The OVX estimates at 10 and 20 days have $t = 2.16$ and $2.53$, large but positive,
+and the registered one-sided test gives them $p$ values near 1. They count against our hypothesis, not for it. The
+Clark-West test of H1 is one-sided for the same reason, since only a lower forecast error counts in its favour.
+
+\subsection{Wald and likelihood ratio tests for H4}\label{app:wald}
+H4 tests one restriction, $\theta^{+} = \theta^{-}$. Under the null the Wald statistic
+\begin{equation}
+  W = \frac{(\hat\theta^{+} - \hat\theta^{-})^{2}}{\widehat{\operatorname{Var}}(\hat\theta^{+} - \hat\theta^{-})}
+\end{equation}
+is approximately $\chi^2_1$, the same limit as $-2\log\Lambda$ for the generalised likelihood ratio $\Lambda$, so the
+two tests agree in large samples. In 2026 $W = 0.53$ and $P(\chi^2_1 > 0.53) = 0.47$, so the data cannot tell the two
+adjustment speeds apart.
 
 \section*{Use of AI tools}
 Claude, an AI assistant made by Anthropic, drafted this paper under the author's direction. AI tools also
 wrote and checked most of the analysis code, searched the literature and built the figures and tables. The author
 chose the research question, the contract and the paper date, approved the research plan, and made the open design
-choices put to him along the way.
+choices put to the author along the way.
 
 % Every verified entry is listed until the text cites what it uses. Delete this line then.
 \nocite{*}

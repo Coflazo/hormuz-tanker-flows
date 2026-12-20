@@ -6,7 +6,7 @@ RAW = ROOT / "data" / "raw"
 INTERIM = ROOT / "data" / "interim"
 RESULTS = ROOT / "results"
 
-# The paper carries the date 16 Dec 2026, and no data from after that day's close goes into any estimate.
+# No data from after the close of 16 Dec 2026 goes into any estimate. The paper itself is dated 18 Dec.
 CUTOFF = "2026-12-16"
 CALIBRATION = ("2019-01-01", "2025-12-31")
 HOLDOUT = ("2026-01-01", CUTOFF)

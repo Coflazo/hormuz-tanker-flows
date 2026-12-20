@@ -163,8 +163,6 @@ def cot():
     for col, name, c in [("cot_mm_net_brent", "Brent", ps.SERIES[0]), ("cot_mm_net_wti", "WTI", ps.SERIES[1])]:
         s = p[col].dropna() * 100
         ax.plot(s.index, s, color=c, label=name)
-        ax.annotate(name, (s.index[-1], s.iloc[-1]), xytext=(4, 0), textcoords="offset points", va="center",
-                    color=ps.INK, fontsize=8)
     ax.set_ylabel("Managed money net long\n(% of open interest)")
     ax.legend(loc="upper left", ncol=2)
     fig.tight_layout()
@@ -207,6 +205,26 @@ def irf():
     fig.tight_layout(w_pad=0.6)
     if len(runs) > 1:
         fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+    return fig
+
+
+def surprise():
+    """If the local level model holds, the flow surprise is standard normal. Calibration days against the war."""
+    from scipy.stats import norm
+    f = pd.read_parquet(INTERIM / "flow_gate.parquet").surprise.dropna()
+    runs = [("2019 to 2025", f.loc[START:CALIBRATION[1]], ps.SERIES[0]),
+            ("March to December 2026", f.loc["2026-03-01":CUTOFF], ps.SERIES[1])]
+    fig, ax = plt.subplots(figsize=(WIDTH, 2.4))
+    bins = np.arange(-7, 4.01, 0.5)
+    for name, s, c in runs:
+        ax.hist(s, bins=bins, density=True, histtype="step", lw=1.4, color=c, label=f"{name} ({len(s)} days)")
+    x = np.linspace(-7, 4, 400)
+    ax.plot(x, norm.pdf(x), color=ps.INK, lw=1, ls="--", label="Standard normal")
+    ax.axvline(-1, color=ps.WARM, lw=0.8)
+    ax.set_xlabel("Flow surprise")
+    ax.set_ylabel("Density")
+    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    fig.tight_layout()
     return fig
 
 

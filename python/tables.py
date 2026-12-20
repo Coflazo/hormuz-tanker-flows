@@ -24,11 +24,12 @@ def c(name):
     return pd.read_csv(f) if f.exists() else None
 
 
-def table(caption, label, colspec, header, rows, notes):
+def table(caption, label, colspec, header, rows, notes, size="\\small"):
     # A bare -0.05 prints with a hyphen in text mode, so plain numbers go into math mode for a real minus.
     rows = [[f"${x}$" if re.fullmatch(r"[-+]?[\d.]+", x) else x for x in r] for r in rows]
     body = "\n".join("    " + " & ".join(r) + r" \\" for r in rows)
-    return (f"\\begin{{table}}[H]\n  \\centering\\small\n  \\caption{{{caption}}}\\label{{{label}}}\n"
+    # [tbp] lets LaTeX place the table at the top or bottom of a page, so no page is left half empty.
+    return (f"\\begin{{table}}[tbp]\n  \\centering{size}\n  \\caption{{{caption}}}\\label{{{label}}}\n"
             f"  \\begin{{threeparttable}}\n  \\begin{{tabular}}{{{colspec}}}\n    \\toprule\n    {header} \\\\\n"
             f"    \\midrule\n{body}\n    \\bottomrule\n  \\end{{tabular}}\n  \\begin{{tablenotes}}\\footnotesize\n"
             f"    \\item[] {notes}\n  \\end{{tablenotes}}\n  \\end{{threeparttable}}\n\\end{{table}}\n")
@@ -81,12 +82,14 @@ def h3():
         cols += "rrrr"
         head = ("& & \\multicolumn{4}{c}{Calibration 2019 to 2025} & \\multicolumn{4}{c}{Holdout 2026} \\\\\n"
                 "    \\cmidrule(lr){3-6}\\cmidrule(lr){7-10}\n    " + head + " & " + sub)
+    # Ten columns do not fit the text width at \small.
     return table("Local projections of five outcomes on the gate flow surprise (H3).", "tab:h3", cols, head, rows,
                  "Response over $h$ trading days to a one standard deviation flow surprise. Newey-West errors "
                  "with $h+5$ lags. RW $p$: Romano-Wolf stepdown over all 20 tests, 2,000 stationary bootstrap "
                  "draws, one-sided against $\\beta_h<0$ for the first four outcomes and two-sided for tankers. "
                  "LA $p$: the same test with White errors after adding 5 lags of the surprise and every control "
-                 "(Montiel Olea and Plagborg-M{\\o}ller). $^{*}$ survives at 5\\% family-wise.")
+                 "(Montiel Olea and Plagborg-M{\\o}ller). $^{*}$ survives at 5\\% family-wise.",
+                 size="\\footnotesize\\setlength{\\tabcolsep}{4.5pt}")
 
 
 def h5():
