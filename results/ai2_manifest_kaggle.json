@@ -1,0 +1,22 @@
+{
+  "repo": "allenai/vessel-detection-sentinels",
+  "commit": "",
+  "weights_sha256": {
+    "s1_frcnn_cmp2_3dff445.pth": "b2b906c1dff8311a50147237a4989766afcc7d1adff34f5ac05afb03dbef6084",
+    "s1_attr_c34aa37.pth": "bf86a6e5d8a5705da26effe9ffdf708367cc5e47f27e38d71c2388bd05e03413"
+  },
+  "torch": "2.11.0+cu130",
+  "cuda": "13.0",
+  "device": "Tesla T4",
+  "cudnn_deterministic": true,
+  "settings": {
+    "win": 2048,
+    "pad": 400,
+    "overlap": 20,
+    "conf": 0.9,
+    "nms_px": 10,
+    "crop": 120,
+    "px_m": 9.554628535647032,
+    "history": 2
+  }
+}

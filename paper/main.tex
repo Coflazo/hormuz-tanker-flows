@@ -357,8 +357,12 @@ The placebo and the variants agree with the main runs (Table~\ref{tab:robust}). 
 1D, did best in calibration ($R^2 = 0.016$, $p = 0.002$), and it failed in 2026 the same way the main index did.
 Dropping roll days, swapping in the WTI curve up to April 2024 and the block permutation all leave H3 without a
 survivor, where one permutation $p$ of 20 below 0.05 in calibration is about what chance gives. The sup-Wald test finds
-no break in the calibration years. The AI2 detector finishes its run over the gate after this version, and amendment A4
-fixes in advance how its column is added.
+no break in the calibration years. The AI2 detector gives the same answer as our own, and its index does no better than last week's PortWatch
+mean in calibration ($R^2 = 0.000$, $p = 0.27$) or in 2026 ($R^2 = -0.018$, $p = 0.76$), and no H3 test survives
+with it in either sample (smallest Romano-Wolf $p$ 0.27 in calibration, 0.25 in 2026). It even does worse than CFAR in
+calibration, where our index passed H1 with $p = 0.013$, so the price tests do not fail because our detector is crude. The laptop
+ran it over 435 of the 953 gate scenes and a Kaggle T4 did the rest, after first repeating five of the laptop's scenes
+and getting the same counts on each. Eleven scenes have no GRD product on the Planetary Computer and drop out.
 \slot{tables/robustness.tex}{\input{tables/robustness.tex}}
 
 \section{Outlook and risks}\label{sec:outlook}
