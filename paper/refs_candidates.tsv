@@ -1,0 +1,111 @@
+key	kind	id	expected_title	note
+kilian2009	doi	10.1257/aer.99.3.1053	Not All Oil Price Shocks Are Alike	supply vs demand shock decomposition; baseline identification
+baumeister2019	doi	10.1257/aer.20151569	Structural Interpretation of Vector Autoregressions with Incomplete Identification	Bayesian SVAR oil supply elasticities
+hamilton1983	doi	10.1086/261140	Oil and the Macroeconomy since World War II	oil shocks precede recessions
+hamilton2009	doi	10.1353/eca.0.0047	Causes and Consequences of the Oil Shock of 2007-08	2008 spike, inelastic supply and demand
+kilian2014	doi	10.1002/jae.2322	The Role of Inventories and Speculative Trading in the Global Market for Crude Oil	inventory demand shocks; storage in SVAR
+kanzig2021	doi	10.1257/aer.20190964	The Macroeconomic Effects of Oil Supply News	high-frequency identification from OPEC news
+caldara2022	doi	10.1257/aer.20191823	Measuring Geopolitical Risk	GPR index used as control
+baumeister2016	doi	10.1257/jep.30.1.139	Forty Years of Oil Price Fluctuations	survey of oil price drivers
+ready2018	doi	10.1093/rof/rfw071	Oil Prices and the Stock Market	supply/demand shocks from equity returns
+alquist2013	doi	10.1016/B978-0-444-53683-9.00008-6	Forecasting the Price of Oil	forecasting benchmarks, no-change forecast
+baumeister2012	doi	10.1080/07350015.2011.648859	Real-Time Forecasts of the Real Price of Oil	real-time forecasting discipline
+kilian2014lee	doi	10.1016/j.jimonfin.2013.08.005	Quantifying the speculative component in the real price of oil	inventories and speculation
+fattouh2013	doi	10.5547/01956574.34.3.2	The Role of Speculation in Oil Markets	speculation survey
+hamilton2014wu	doi	10.1016/j.jimonfin.2013.08.003	Risk premia in crude oil futures prices	term structure risk premia
+singleton2014	doi	10.1287/mnsc.2013.1756	Investor Flows and the 2008 Boom/Bust in Oil Prices	flows and futures prices
+schwartz1997	doi	10.1111/j.1540-6261.1997.tb02721.x	The Stochastic Behavior of Commodity Prices	one- to three-factor commodity models
+schwartz2000	doi	10.1287/mnsc.46.7.893.12034	Short-Term Variations and Long-Term Dynamics in Commodity Prices	two-factor model fitted by Kalman filter
+gibson1990	q		Stochastic Convenience Yield and the Pricing of Oil Contingent Claims	stochastic convenience yield
+gorton2013	doi	10.1093/rof/rfs019	The Fundamentals of Commodity Futures Returns	inventories, basis and risk premia
+kaldor1939	doi	10.2307/2967593	Speculation and Economic Stability	theory of storage origin
+fama1987	q		Commodity Futures Prices: Some Evidence on Forecast Power, Premiums, and the Theory of Storage	basis and storage evidence
+pindyck2001	doi	10.5547/ISSN0195-6574-EJ-Vol22-No3-1	The Dynamics of Commodity Spot and Futures Markets: A Primer	storage, convenience yield primer
+hong2012	doi	10.1016/j.jfineco.2012.04.005	What does futures market interest tell us about the macroeconomy and asset prices?	open interest predicts returns
+szymanowska2014	doi	10.1111/jofi.12096	An Anatomy of Commodity Futures Risk Premia	spot and term premia
+koijen2018	doi	10.1016/j.jfineco.2017.11.002	Carry	carry as a return predictor
+moskowitz2012	doi	10.1016/j.jfineco.2011.11.003	Time series momentum	trend control
+erb2006	doi	10.2469/faj.v62.n2.4084	The Strategic and Tactical Value of Commodity Futures	commodity returns, roll yield
+bessembinder1992	doi	10.1093/rfs/5.4.637	Systematic Risk, Hedging Pressure, and Risk Premiums in Futures Markets	hedging pressure, positioning
+acharya2013	doi	10.1016/j.jfineco.2013.03.003	Limits to arbitrage and hedging: Evidence from commodity markets	producer hedging and premia
+jorda2005	doi	10.1257/0002828053828518	Estimation and Inference of Impulse Responses by Local Projections	local projections
+plagborg2021	doi	10.3982/ECTA17813	Local Projections and VARs Estimate the Same Impulse Responses	LP vs VAR equivalence
+montielolea2021	doi	10.3982/ECTA18756	Local Projection Inference Is Simpler and More Robust Than You Think	lag-augmented LP inference
+stock2018	doi	10.1111/ecoj.12593	Identification and Estimation of Dynamic Causal Effects in Macroeconomics Using External Instruments	external instruments
+ramey2016	doi	10.1016/bs.hesmac.2016.03.003	Macroeconomic Shocks and Their Propagation	shock identification survey
+sims1980	doi	10.2307/1912017	Macroeconomics and Reality	VARs
+granger1969	doi	10.2307/1912791	Investigating Causal Relations by Econometric Models and Cross-spectral Methods	Granger causality
+campbell2008	doi	10.1093/rfs/hhm055	Predicting Excess Stock Returns Out of Sample	OOS R2 with restrictions
+welch2008	doi	10.1093/rfs/hhm014	A Comprehensive Look at The Empirical Performance of Equity Premium Prediction	OOS failure of predictors
+clark2007	doi	10.1016/j.jeconom.2006.05.023	Approximately normal tests for equal predictive accuracy in nested models	nested-model OOS test
+diebold1995	doi	10.1080/07350015.1995.10524599	Comparing Predictive Accuracy	DM test
+stambaugh1999	doi	10.1016/S0304-405X(99)00041-0	Predictive regressions	persistent-regressor bias
+newey1987	doi	10.2307/1913610	A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix	HAC errors
+white2000	doi	10.1111/1468-0262.00152	A Reality Check for Data Snooping	data-snooping test
+hansen2005	doi	10.1198/073500105000000063	A Test for Superior Predictive Ability	SPA test
+romano2005	doi	10.1111/j.1468-0262.2005.00615.x	Stepwise Multiple Testing as Formalized Data Snooping	stepwise FWER control
+bailey2014	doi	10.3905/jpm.2014.40.5.094	The Deflated Sharpe Ratio	Sharpe after selection bias
+harvey2016	doi	10.1093/rfs/hhv059	… and the Cross-Section of Expected Returns	multiple-testing hurdle t>3
+politis1994	doi	10.1080/01621459.1994.10476870	The Stationary Bootstrap	block bootstrap
+hamilton1989	doi	10.2307/1912559	A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle	Markov switching
+kim1994	doi	10.1016/0304-4076(94)90036-1	Dynamic linear models with Markov-switching	Kim filter
+kalman1960	doi	10.1115/1.3662552	A New Approach to Linear Filtering and Prediction Problems	Kalman filter
+rauch1965	doi	10.2514/3.3166	Maximum likelihood estimates of linear dynamic systems	RTS smoother
+gordon1993	doi	10.1049/ip-f-2.1993.0015	Novel approach to nonlinear/non-Gaussian Bayesian state estimation	particle filter
+durbin2012	doi	10.1093/acprof:oso/9780199641178.001.0001	Time Series Analysis by State Space Methods	state-space reference
+harvey1990	doi	10.1017/CBO9781107049994	Forecasting, Structural Time Series Models and the Kalman Filter	structural time series
+rabiner1989	doi	10.1109/5.18626	A tutorial on hidden Markov models and selected applications in speech recognition	HMM reference
+bai1998	doi	10.2307/2998540	Estimating and Testing Linear Models with Multiple Structural Changes	break tests
+andrews1993	doi	10.2307/2951764	Tests for Parameter Instability and Structural Change With Unknown Change Point	sup-Wald break test
+abadie2010	doi	10.1198/jasa.2009.ap08746	Synthetic Control Methods for Comparative Case Studies	synthetic control
+koenker1978	doi	10.2307/1913643	Regression Quantiles	quantile regression
+engle1982	doi	10.2307/1912773	Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation	ARCH
+bollerslev1986	doi	10.1016/0304-4076(86)90063-1	Generalized autoregressive conditional heteroskedasticity	GARCH
+merton1976	doi	10.1016/0304-405X(76)90022-2	Option pricing when underlying stock returns are discontinuous	jump diffusion
+hawkes1971	doi	10.1093/biomet/58.1.83	Spectra of some self-exciting and mutually exciting point processes	self-exciting events
+paolo2024	doi	10.1038/s41586-023-06825-8	Satellite mapping reveals extensive industrial activity at sea	GFW SAR detections, dark vessels
+paolo2022	arxiv	2206.00897	xView3-SAR: Detecting Dark Fishing Activity Using Synthetic Aperture Radar Imagery	SAR vessel benchmark
+beukema2023	arxiv	2312.03207	Satellite Imagery and AI: A New Era in Ocean Conservation	AI2 S1/S2 vessel detectors
+ren2017	doi	10.1109/TPAMI.2016.2577031	Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks	detector architecture
+he2016	doi	10.1109/CVPR.2016.90	Deep Residual Learning for Image Recognition	ResNet backbone
+lin2017	doi	10.1109/CVPR.2017.106	Feature Pyramid Networks for Object Detection	FPN
+redmon2016	doi	10.1109/CVPR.2016.91	You Only Look Once: Unified, Real-Time Object Detection	single-stage detector
+eldarymli2013	doi	10.1117/1.JRS.7.071598	Target detection in synthetic aperture radar imagery: a state-of-the-art survey	CFAR survey
+ward1981	q		Compound representation of high resolution sea clutter	K-distributed sea clutter
+frery1997	q		A model for extremely heterogeneous clutter	G0 clutter model
+torres2012	doi	10.1016/j.rse.2011.05.028	GMES Sentinel-1 mission	Sentinel-1 system
+drusch2012	doi	10.1016/j.rse.2011.11.026	Sentinel-2: ESA's Optical High-Resolution Mission for GMES Operational Services	Sentinel-2 system
+mukherjee2021	q		Eye in the sky: Private satellites and government macro data	satellite oil storage vs EIA announcements
+katona2024	q		On the Capital Market Consequences of Alternative Data: Evidence from Outer Space	satellite alternative data and prices
+zhu2019	doi	10.1093/rfs/hhy081	Big Data as a Governance Mechanism	alternative data and price informativeness
+donaldson2016	doi	10.1257/jep.30.4.171	The View from Above: Applications of Satellite Data in Economics	satellite data in economics
+henderson2012	doi	10.1257/aer.102.2.994	Measuring Economic Growth from Outer Space	night lights
+jean2016	doi	10.1126/science.aaf7894	Combining satellite imagery and machine learning to predict poverty	imagery plus ML
+elvidge2016	doi	10.3390/en9010014	Methods for Global Survey of Natural Gas Flaring from Visible Infrared Imaging Radiometer Suite Data	VIIRS Nightfire flares
+adland2017	doi	10.1080/03088839.2017.1309470	Are AIS-based trade volume estimates reliable? The case of crude oil exports	AIS crude export accuracy
+brancaccio2020	doi	10.3982/ECTA15455	Geography, Transportation, and Endogenous Trade Costs	AIS shipping economics
+kalouptsidi2014	doi	10.1257/aer.104.2.564	Time to Build and Fluctuations in Bulk Shipping	shipping supply dynamics
+cerdeiro2020	q		World Seaborne Trade in Real Time: A Proof of Concept for Building AIS-based Nowcasts from Scratch	AIS nowcasting, PortWatch basis
+arslanalp2021	q		Tracking Trade from Space: An Application to Pacific Island Countries	AIS trade tracking
+verschuur2021	doi	10.1371/journal.pone.0248818	Global economic impacts of COVID-19 lockdown measures stand out in high-frequency shipping data	AIS port activity
+kilian2024tanker	q		A quantitative model of the oil tanker market in the Arabian Gulf	Gulf tanker rates model
+stopford2009	q		Maritime Economics	tanker market reference
+borenstein1997	doi	10.1162/003355397555118	Do Gasoline Prices Respond Asymmetrically to Crude Oil Price Changes?	rockets and feathers
+bacon1991	q		Rockets and feathers: the asymmetric speed of adjustment of UK retail gasoline prices to cost changes	UK retail asymmetry
+kilian2010	doi	10.5547/ISSN0195-6574-EJ-Vol31-No2-4	Explaining Fluctuations in Gasoline Prices	crude to gasoline pass-through
+kelly1956	doi	10.1002/j.1538-7305.1956.tb03809.x	A New Interpretation of Information Rate	Kelly sizing
+almgren2001	doi	10.21314/JOR.2001.041	Optimal execution of portfolio transactions	execution cost model
+moody2001	doi	10.1109/72.935097	Learning to trade via direct reinforcement	RL trading
+schulman2017	arxiv	1707.06347	Proximal Policy Optimization Algorithms	PPO
+friedman2001	doi	10.1214/aos/1013203451	Greedy function approximation: A gradient boosting machine	gradient boosting
+breiman2001	doi	10.1023/A:1010933404324	Random Forests	tree ensembles
+tibshirani1996	doi	10.1111/j.2517-6161.1996.tb02080.x	Regression Shrinkage and Selection Via the Lasso	LASSO
+chen2016	doi	10.1145/2939672.2939785	XGBoost: A Scalable Tree Boosting System	boosting implementation
+vovk2005	doi	10.1007/b106715	Algorithmic Learning in a Random World	conformal prediction
+angelopoulos2023	doi	10.1561/2200000101	Conformal Prediction: A Gentle Introduction	conformal intervals
+harris2020	doi	10.1038/s41586-020-2649-2	Array programming with NumPy	software
+virtanen2020	doi	10.1038/s41592-019-0686-2	SciPy 1.0: fundamental algorithms for scientific computing in Python	software
+seabold2010	doi	10.25080/Majora-92bf1922-011	Statsmodels: Econometric and Statistical Modeling with Python	software
+mckinney2010	doi	10.25080/Majora-92bf1922-00a	Data Structures for Statistical Computing in Python	software
+hunter2007	doi	10.1109/MCSE.2007.55	Matplotlib: A 2D Graphics Environment	software
+paszke2019	arxiv	1912.01703	PyTorch: An Imperative Style, High-Performance Deep Learning Library	software

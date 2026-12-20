@@ -1,0 +1,74 @@
+% Entries with no DOI that OpenAlex does not index. Each one was checked against the source named in its comment.
+
+% Checked against the PDF title page, BIS Working Papers No 1378, September 2026.
+@techreport{bis2026,
+  title = {Maritime chokepoints and the global economy: evidence from the {S}trait of {H}ormuz},
+  author = {Kharroubi, Enisse},
+  year = {2026},
+  month = sep,
+  institution = {Bank for International Settlements},
+  type = {BIS Working Papers},
+  number = {1378},
+  url = {https://www.bis.org/publications/working-paper-1378-maritime-chokepoints-and-global-economy-evidence-strait-hormuz.pdf}
+}
+
+% OpenAlex matched the title, but the only DOI it had was a book review. Edition and publisher from the book record.
+@book{seber1982,
+  title = {The Estimation of Animal Abundance and Related Parameters},
+  author = {Seber, George A. F.},
+  year = {1982},
+  edition = {2},
+  publisher = {Griffin},
+  address = {London}
+}
+
+% Same problem: the DOI OpenAlex gave is the 1998 IEEE review. This is the second edition.
+@book{sutton2018,
+  title = {Reinforcement Learning: An Introduction},
+  author = {Sutton, Richard S. and Barto, Andrew G.},
+  year = {2018},
+  edition = {2},
+  publisher = {MIT Press},
+  address = {Cambridge, MA}
+}
+
+% OpenAlex pointed at a later reprint chapter. This is the original article.
+@article{brennan1958,
+  title = {The Supply of Storage},
+  author = {Brennan, Michael J.},
+  journal = {The American Economic Review},
+  year = {1958},
+  volume = {48},
+  number = {1},
+  pages = {50--72}
+}
+
+% No DOI. Title and year matched in OpenAlex; journal issue from the AER contents list.
+@article{working1949,
+  title = {The Theory of Price of Storage},
+  author = {Working, Holbrook},
+  journal = {The American Economic Review},
+  year = {1949},
+  volume = {39},
+  number = {6},
+  pages = {1254--1262}
+}
+
+% OpenAlex record had no publisher. Wiley edition checked against the publisher listing.
+@book{lopezdeprado2018,
+  title = {Advances in Financial Machine Learning},
+  author = {L{\'o}pez de Prado, Marcos},
+  year = {2018},
+  publisher = {Wiley},
+  address = {Hoboken, NJ}
+}
+
+% OpenAlex mangled the author names. Volume and pages from the JMLR page.
+@article{pedregosa2011,
+  title = {Scikit-learn: Machine Learning in {P}ython},
+  author = {Pedregosa, Fabian and Varoquaux, Ga{\"e}l and Gramfort, Alexandre and Michel, Vincent and Thirion, Bertrand and Grisel, Olivier and Blondel, Mathieu and Prettenhofer, Peter and Weiss, Ron and Dubourg, Vincent and Vanderplas, Jake and Passos, Alexandre and Cournapeau, David and Brucher, Matthieu and Perrot, Matthieu and Duchesnay, {\'E}douard},
+  journal = {Journal of Machine Learning Research},
+  year = {2011},
+  volume = {12},
+  pages = {2825--2830}
+}

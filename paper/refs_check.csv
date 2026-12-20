@@ -1,0 +1,113 @@
+key,status,ratio,found_title,id
+kilian2009,ok,0.932,Not All Oil Price Shocks Are Alike: Disentangling Demand and Supply Shocks in the Crude Oil Market,10.1257/aer.99.3.1053
+baumeister2019,ok,0.97,Structural Interpretation of Vector Autoregressions with Incomplete Identification: Revisiting the Role of Oil Supply and Demand Shocks,10.1257/aer.20151569
+hamilton1983,ok,1.0,Oil and the Macroeconomy since World War II,10.1086/261140
+hamilton2009,ok,0.99,Causes and Consequences of the Oil Shock of 2007–08,10.1353/eca.0.0047
+kilian2014,ok,1.0,THE ROLE OF INVENTORIES AND SPECULATIVE TRADING IN THE GLOBAL MARKET FOR CRUDE OIL,10.1002/jae.2322
+kanzig2021,ok,0.946,The Macroeconomic Effects of Oil Supply News: Evidence from OPEC Announcements,10.1257/aer.20190964
+caldara2022,ok,1.0,Measuring Geopolitical Risk,10.1257/aer.20191823
+baumeister2016,ok,0.937,Forty Years of Oil Price Fluctuations: Why the Price of Oil May Still Surprise Us,10.1257/jep.30.1.139
+ready2018,ok,1.0,Oil Prices and the Stock Market,10.1093/rof/rfw071
+alquist2013,ok,1.0,Forecasting the Price of Oil,10.1016/B978-0-444-53683-9.00008-6
+baumeister2012,ok,1.0,Real-Time Forecasts of the Real Price of Oil,10.1080/07350015.2011.648859
+kilian2014lee,ok,0.961,Quantifying the speculative component in the real price of oil: The role of global oil inventories,10.1016/j.jimonfin.2013.08.005
+fattouh2013,ok,0.938,The Role of Speculation in Oil Markets: What Have We Learned So Far?,10.5547/01956574.34.3.2
+hamilton2014wu,ok,1.0,Risk premia in crude oil futures prices,10.1016/j.jimonfin.2013.08.003
+singleton2014,ok,1.0,Investor Flows and the 2008 Boom/Bust in Oil Prices,10.1287/mnsc.2013.1756
+schwartz1997,ok,0.945,The Stochastic Behavior of Commodity Prices: Implications for Valuation and Hedging,10.1111/j.1540-6261.1997.tb02721.x
+schwartz2000,ok,1.0,Short-Term Variations and Long-Term Dynamics in Commodity Prices,10.1287/mnsc.46.7.893.12034
+gibson1990,ok,1.0,Stochastic Convenience Yield and the Pricing of Oil Contingent Claims,10.1111/j.1540-6261.1990.tb05114.x
+gorton2013,ok,1.0,The Fundamentals of Commodity Futures Returns,10.1093/rof/rfs019
+kaldor1939,ok,1.0,Speculation and Economic Stability,10.2307/2967593
+fama1987,ok,1.0,"Commodity Futures Prices: Some Evidence on Forecast Power, Premiums, and the Theory of Storage",10.1086/296385
+pindyck2001,ok,1.0,The Dynamics of Commodity Spot and Futures Markets: A Primer,10.5547/ISSN0195-6574-EJ-Vol22-No3-1
+hong2012,ok,1.0,What does futures market interest tell us about the macroeconomy and asset prices?,10.1016/j.jfineco.2012.04.005
+szymanowska2014,ok,1.0,An Anatomy of Commodity Futures Risk Premia,10.1111/jofi.12096
+koijen2018,ok,1.0,Carry,10.1016/j.jfineco.2017.11.002
+moskowitz2012,ok,1.0,Time series momentum,10.1016/j.jfineco.2011.11.003
+erb2006,ok,1.0,The Strategic and Tactical Value of Commodity Futures,10.2469/faj.v62.n2.4084
+bessembinder1992,ok,1.0,"Systematic Risk, Hedging Pressure, and Risk Premiums in Futures Markets",10.1093/rfs/5.4.637
+acharya2013,ok,1.0,Limits to arbitrage and hedging: Evidence from commodity markets,10.1016/j.jfineco.2013.03.003
+jorda2005,ok,1.0,Estimation and Inference of Impulse Responses by Local Projections,10.1257/0002828053828518
+plagborg2021,ok,1.0,Local Projections and VARs Estimate the Same Impulse Responses,10.3982/ECTA17813
+montielolea2021,ok,1.0,Local Projection Inference Is Simpler and More Robust Than You Think,10.3982/ECTA18756
+stock2018,ok,1.0,Identification and Estimation of Dynamic Causal Effects in Macroeconomics Using External Instruments,10.1111/ecoj.12593
+ramey2016,ok,1.0,Macroeconomic Shocks and Their Propagation,10.1016/bs.hesmac.2016.03.003
+sims1980,ok,1.0,Macroeconomics and Reality,10.2307/1912017
+granger1969,ok,1.0,Investigating Causal Relations by Econometric Models and Cross-spectral Methods,10.2307/1912791
+campbell2008,ok,0.947,Predicting Excess Stock Returns Out of Sample: Can Anything Beat the Historical Average?,10.1093/rfs/hhm055
+welch2008,ok,1.0,A Comprehensive Look at The Empirical Performance of Equity Premium Prediction,10.1093/rfs/hhm014
+clark2007,ok,1.0,Approximately normal tests for equal predictive accuracy in nested models,10.1016/j.jeconom.2006.05.023
+diebold1995,ok,1.0,Comparing Predictive Accuracy,10.1080/07350015.1995.10524599
+stambaugh1999,ok,1.0,Predictive regressions,10.1016/S0304-405X(99)00041-0
+newey1987,ok,1.0,"A Simple, Positive Semi-Definite, Heteroskedasticity and Autocorrelation Consistent Covariance Matrix",10.2307/1913610
+white2000,ok,1.0,A Reality Check for Data Snooping,10.1111/1468-0262.00152
+hansen2005,ok,1.0,A Test for Superior Predictive Ability,10.1198/073500105000000063
+romano2005,ok,1.0,Stepwise Multiple Testing as Formalized Data Snooping,10.1111/j.1468-0262.2005.00615.x
+bailey2014,ok,0.909,"The Deflated Sharpe Ratio: Correcting for Selection Bias, Backtest Overfitting, and Non-Normality",10.3905/jpm.2014.40.5.094
+harvey2016,ok,1.0,… and the Cross-Section of Expected Returns,10.1093/rfs/hhv059
+politis1994,ok,1.0,The Stationary Bootstrap,10.1080/01621459.1994.10476870
+lopezdeprado2018,ok,1.0,Advances in Financial Machine Learning,
+hamilton1989,ok,1.0,A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle,10.2307/1912559
+kim1994,ok,1.0,Dynamic linear models with Markov-switching,10.1016/0304-4076(94)90036-1
+kalman1960,ok,1.0,A New Approach to Linear Filtering and Prediction Problems,10.1115/1.3662552
+rauch1965,ok,1.0,Maximum likelihood estimates of linear dynamic systems,10.2514/3.3166
+gordon1993,ok,1.0,Novel approach to nonlinear/non-Gaussian Bayesian state estimation,10.1049/ip-f-2.1993.0015
+durbin2012,ok,0.945,Time Series Analysis by State Space Methods: Second Edition,10.1093/acprof:oso/9780199641178.001.0001
+harvey1990,ok,1.0,"Forecasting, Structural Time Series Models and the Kalman Filter",10.1017/CBO9781107049994
+rabiner1989,ok,1.0,A tutorial on hidden Markov models and selected applications in speech recognition,10.1109/5.18626
+bai1998,ok,1.0,Estimating and Testing Linear Models with Multiple Structural Changes,10.2307/2998540
+andrews1993,ok,1.0,Tests for Parameter Instability and Structural Change With Unknown Change Point,10.2307/2951764
+abadie2010,ok,0.956,Synthetic Control Methods for Comparative Case Studies: Estimating the Effect of California’s Tobacco Control Program,10.1198/jasa.2009.ap08746
+koenker1978,ok,1.0,Regression Quantiles,10.2307/1913643
+engle1982,ok,1.0,Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation,10.2307/1912773
+bollerslev1986,ok,1.0,Generalized autoregressive conditional heteroskedasticity,10.1016/0304-4076(86)90063-1
+merton1976,ok,1.0,Option pricing when underlying stock returns are discontinuous,10.1016/0304-405X(76)90022-2
+hawkes1971,ok,1.0,Spectra of Some Self-Exciting and Mutually Exciting Point Processes,10.1093/biomet/58.1.83
+paolo2024,ok,1.0,Satellite mapping reveals extensive industrial activity at sea,10.1038/s41586-023-06825-8
+paolo2022,ok,1.0,xView3-SAR: Detecting Dark Fishing Activity Using Synthetic Aperture Radar Imagery,2206.00897
+beukema2023,ok,0.957,"Satellite Imagery and AI: A New Era in Ocean Conservation, from Research to Deployment and Impact (Version. 2.0)",2312.03207
+ren2017,ok,1.0,Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks,10.1109/TPAMI.2016.2577031
+he2016,ok,1.0,Deep Residual Learning for Image Recognition,10.1109/CVPR.2016.90
+lin2017,ok,1.0,Feature Pyramid Networks for Object Detection,10.1109/CVPR.2017.106
+redmon2016,ok,1.0,"You Only Look Once: Unified, Real-Time Object Detection",10.1109/CVPR.2016.91
+eldarymli2013,ok,1.0,Target detection in synthetic aperture radar imagery: a state-of-the-art survey,10.1117/1.JRS.7.071598
+ward1981,ok,1.0,Compound representation of high resolution sea clutter,10.1049/el:19810394
+frery1997,ok,1.0,A model for extremely heterogeneous clutter,10.1109/36.581981
+torres2012,ok,1.0,GMES Sentinel-1 mission,10.1016/j.rse.2011.05.028
+drusch2012,ok,1.0,Sentinel-2: ESA's Optical High-Resolution Mission for GMES Operational Services,10.1016/j.rse.2011.11.026
+mukherjee2021,ok,1.0,Eye in the sky: Private satellites and government macro data,10.1016/j.jfineco.2021.03.002
+katona2024,ok,0.921,On the Capital Market Consequences of Big Data: Evidence from Outer Space,10.1017/s0022109023001448
+zhu2019,ok,1.0,Big Data as a Governance Mechanism,10.1093/rfs/hhy081
+donaldson2016,ok,1.0,The View from Above: Applications of Satellite Data in Economics,10.1257/jep.30.4.171
+henderson2012,ok,1.0,Measuring Economic Growth from Outer Space,10.1257/aer.102.2.994
+jean2016,ok,1.0,Combining satellite imagery and machine learning to predict poverty,10.1126/science.aaf7894
+elvidge2016,ok,1.0,Methods for Global Survey of Natural Gas Flaring from Visible Infrared Imaging Radiometer Suite Data,10.3390/en9010014
+adland2017,ok,1.0,Are AIS-based trade volume estimates reliable? The case of crude oil exports,10.1080/03088839.2017.1309470
+brancaccio2020,ok,1.0,"Geography, Transportation, and Endogenous Trade Costs",10.3982/ECTA15455
+kalouptsidi2014,ok,1.0,Time to Build and Fluctuations in Bulk Shipping,10.1257/aer.104.2.564
+cerdeiro2020,ok,1.0,World Seaborne Trade in Real Time: A Proof of Concept for Building AIS-based Nowcasts from Scratch,10.5089/9781513544106.001
+arslanalp2021,ok,1.0,Tracking Trade from Space: An Application to Pacific Island Countries,10.5089/9781513593531.001
+verschuur2021,ok,1.0,Global economic impacts of COVID-19 lockdown measures stand out in high-frequency shipping data,10.1371/journal.pone.0248818
+kilian2024tanker,ok,1.0,A Quantitative Model of the Oil Tanker Market in the Arabian Gulf,10.24149/wp2015
+stopford2009,ok,1.0,Maritime Economics,10.4324/9780203442661
+borenstein1997,ok,1.0,Do Gasoline Prices Respond Asymmetrically to Crude Oil Price Changes?,10.1162/003355397555118
+bacon1991,ok,1.0,Rockets and feathers: the asymmetric speed of adjustment of UK retail gasoline prices to cost changes,10.1016/0140-9883(91)90022-r
+kilian2010,ok,0.944,Explaining Fluctuations in Gasoline Prices: A Joint Model of the Global Crude Oil Market and the U.S. Retail Gasoline Market,10.5547/ISSN0195-6574-EJ-Vol31-No2-4
+kelly1956,ok,1.0,A New Interpretation of Information Rate,10.1002/j.1538-7305.1956.tb03809.x
+almgren2001,ok,1.0,Optimal execution of portfolio transactions,10.21314/JOR.2001.041
+moody2001,ok,1.0,Learning to trade via direct reinforcement,10.1109/72.935097
+schulman2017,ok,1.0,Proximal Policy Optimization Algorithms,1707.06347
+friedman2001,ok,1.0,Greedy function approximation: A gradient boosting machine.,10.1214/aos/1013203451
+breiman2001,ok,1.0,Random Forests,10.1023/A:1010933404324
+tibshirani1996,ok,1.0,Regression Shrinkage and Selection Via the Lasso,10.1111/j.2517-6161.1996.tb02080.x
+chen2016,ok,1.0,XGBoost: A Scalable Tree Boosting System,10.1145/2939672.2939785
+vovk2005,ok,1.0,Algorithmic Learning in a Random World,10.1007/b106715
+angelopoulos2023,ok,1.0,Conformal Prediction: A Gentle Introduction,10.1561/2200000101
+harris2020,ok,1.0,Array programming with NumPy,10.1038/s41586-020-2649-2
+virtanen2020,ok,1.0,SciPy 1.0: fundamental algorithms for scientific computing in Python,10.1038/s41592-019-0686-2
+seabold2010,ok,1.0,Statsmodels: Econometric and Statistical Modeling with Python,10.25080/Majora-92bf1922-011
+mckinney2010,ok,1.0,Data Structures for Statistical Computing in Python,10.25080/Majora-92bf1922-00a
+hunter2007,ok,1.0,Matplotlib: A 2D Graphics Environment,10.1109/MCSE.2007.55
+paszke2019,ok,1.0,"PyTorch: An Imperative Style, High-Performance Deep Learning Library",1912.01703
+pedregosa2011,ok,1.0,Scikit-learn: Machine Learning in Python,
