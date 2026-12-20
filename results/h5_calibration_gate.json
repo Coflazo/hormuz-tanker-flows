@@ -1,0 +1,27 @@
+{
+  "box": "gate",
+  "sample": [
+    "2019-01-01",
+    "2025-12-31"
+  ],
+  "rule": {
+    "threshold": 1.0,
+    "hold": 5,
+    "direction": -1,
+    "cost_bps": 3.0
+  },
+  "days": 1763,
+  "trades": 144,
+  "days_in_market": 716,
+  "sharpe_annual": 0.5361346052673127,
+  "total_log_return": 0.8910675579638716,
+  "max_drawdown": 0.3251948373811774,
+  "buy_hold_sharpe_annual": 0.14003548543078248,
+  "deflated_sharpe_prob": 0.9329948914245807,
+  "sr0_daily": 0.0,
+  "distinct_rules": 1,
+  "spa_vs_zero_p": 0.0745,
+  "rc_vs_zero_p": 0.0745,
+  "spa_vs_buy_hold_p": 0.331,
+  "rc_vs_buy_hold_p": 0.331
+}

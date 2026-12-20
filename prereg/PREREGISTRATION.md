@@ -44,3 +44,26 @@ H3 fails if no test survives Romano-Wolf in the holdout. That outcome is written
 
 ## Amendment log
 **A1.** We wrote this on 20 Dec 2026, when no outcome data had been opened yet, because EIA's NYMEX futures files stop on 5 Apr 2024. Nothing free we could find has WTI C2 to C4 after that. So the term structure outcome becomes the change in Dated Brent (EIA) minus the front Brent future, and the WTI C1-C2 control becomes the level of that same spread. The family stays at 5 outcomes by 4 horizons, 20 tests. Front futures come from continuous Yahoo series, so on the first day after each contract expires the futures return is replaced by the Dated Brent return that day and spread changes are set to missing. A robustness run drops those days. Up to 5 Apr 2024 we still have the EIA WTI curve, so we use it to check the calibration results.
+
+**A2.** Added 20 Dec 2026, after the calibration runs of H1, H3 and H5 and with the holdout still closed. These are the results we had in front of us when we wrote it.
+
+| Test | Calibration result |
+|---|---|
+| H1, gate | out-of-sample R2 0.0093, one-sided Clark-West p 0.0125 |
+| H3: gate, Malacca, no roll days, A1 WTI check | no test survives Romano-Wolf |
+| H5, gate | Sharpe 0.54, SPA p against zero 0.0745 |
+
+Five changes came out of those runs. No test, threshold or holdout date moved.
+
+1. We only fit the flow index on images from 2019-01-01 on, when calibration starts.
+2. We drop ships shorter than L before counting, and we chose L in calibration by how well the daily count follows PortWatch tanker transits (Spearman). It hardly mattered, since every cut from 80 to 230 m got between 0.10 and 0.14. We took 230 m. That is the last cut in the grid, and we left the grid alone after that to keep the forks down.
+3. Nearly all calibration images come from Sentinel-1A. In 2026 the gate got 42 from 1A, 76 from 1C and 54 from 1D, and if one satellite sees more ships than another the switch would look just like a flow shock. 1C first imaged both boxes in late July 2025, so for the rest of that year we can put the two side by side.
+
+   | Box | 1A scenes | 1C scenes | 1C minus 1A, log count rate | Welch p |
+   |---|---|---|---|---|
+   | Gate | 39 | 40 | 0.089 | 0.42 |
+   | Fujairah | 40 | 41 | -0.003 | 0.95 |
+
+   1D only starts in 2026, so there is nothing to hold it against. That is why we also build an index from 1A scenes alone and push it through H1 and H3 as a robustness run.
+4. AI2 trained their detector with the two previous passes over the same orbit as extra input channels, and our first adapter gave it blank ones. It now gets the two latest earlier passes on the same relative orbit. Hull length comes from AI2's attribute model and we cut it at the same L as CFAR. We use nothing from the blank version.
+5. Without roll days the run broke, because the design matrix was singular. When the spread is the outcome, its own lags already span the lags of the spread level, so in that case we stopped adding the level lags as controls in the lag-augmented regression. It moved the spread's lag-augmented p values in calibration at h = 1, 5, 10 and 20 from 0.22, 0.12, 0.47 and 0.29 to 0.19, 0.06, 0.40 and 0.30. All of them stay above 0.05.

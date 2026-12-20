@@ -24,13 +24,14 @@ SUPW_CRIT = {0.10: 7.12, 0.05: 8.68, 0.01: 12.16}
 # either way. -1 means a one-sided test against beta < 0, and 0 a two-sided one.
 SIGN = {"brent": -1, "dfl": -1, "ovx": -1, "crack": -1, "tankers": 0}
 P_LA = 5  # lags of the shock and of every control in the lag-augmented regression
+WTI_END = "2024-04-05"  # EIA's NYMEX futures files stop here (amendment A1)
 
 
 def outcomes(p, drop_roll=False):
     """Each outcome as a running level, so the h-day response is a plain difference of two levels, plus a running
     count of the days whose change is truly unknown. A window that crosses one of those has no response."""
     # Spread changes on roll days are missing on purpose (amendment A1), the roll jump is not a market move, so
-    # they add nothing. A Brent return missing on a roll day means Dated Brent did not print, and that move is unknown.
+    # they add nothing. If Dated Brent didn't print on a roll day, though, we don't know the Brent move that day.
     brent = p.brent_ret.mask(p.roll) if drop_roll else p.brent_ret
     chg = {"brent": brent, "dfl": p.dfl_chg, "ovx": p.ovx.ffill().diff(), "crack": p.crack_chg, "tankers": p.tanker_ret}
     unknown = {"brent": p.brent_ret.isna() & ~p.roll if drop_roll else p.brent_ret.isna(), "dfl": p.dfl_chg.isna() & ~p.roll,
@@ -40,13 +41,34 @@ def outcomes(p, drop_roll=False):
     return level, gaps
 
 
+def wti_rolls(idx):
+    """CL expires 3 business days before the 25th, or 4 when the 25th is on a weekend, and this returns the trading
+    day after. On those days the median C1-C4 move was 0.29 in 2019-2024, against 0.09 to 0.14 a day or two away."""
+    out = []
+    for m in pd.period_range(idx[0], idx[-1], freq="M"):
+        d25 = pd.Timestamp(m.year, m.month, 25)
+        after = idx[idx > d25 - pd.offsets.BDay(3 if d25.weekday() < 5 else 4)]
+        if len(after):
+            out.append(after[0])
+    return pd.DatetimeIndex(out)
+
+
+def wti_panel(p):
+    """For the A1 check I swap in the EIA WTI C1-C4 change as the outcome and its C1-C2 level as the control, where
+    dfl was before."""
+    live = p.index <= pd.Timestamp(WTI_END)
+    c14 = p.wti_c1c4.ffill().diff().where(live)
+    c14[p.index.isin(wti_rolls(p.index))] = 0.0
+    return p.assign(dfl_chg=c14, dfl=p.wti_c1c2.ffill().where(live))
+
+
 def surprise(aoi, idx, variant=""):
     f = pd.read_parquet(INTERIM / f"flow_{aoi}{variant}.parquet")
     f = f[f.surprise.notna()]
-    # An image that becomes usable on an exchange holiday counts on the next trading day.
+    # Images that turn usable on an exchange holiday count on the next trading day.
     pos = idx.searchsorted(f.available.values)
     f = f[pos < len(idx)].assign(t=idx[pos[pos < len(idx)]])
-    # A weekend's images all land on Monday. Their mean would shrink the spread to 1/sqrt(k), so sum / sqrt(k)
+    # Saturday and Sunday images go to Monday too. Their mean would shrink the spread to 1/sqrt(k), so sum / sqrt(k)
     # keeps the surprise at unit variance.
     s = f.groupby("t").surprise.agg(lambda x: x.sum() / np.sqrt(len(x)))
     return s.reindex(idx).fillna(0.0), s.reindex(idx).notna()
@@ -68,9 +90,11 @@ def designs(p, s, start, end, drop_roll=False):
         c = ctrl.drop(columns="ovx_chg") if name == "ovx" else ctrl  # for OVX the first own lag is that control
         X = pd.concat([pd.Series(1.0, index=p.index, name="const"), s.rename("surprise"),
                        s.shift(1).rename("surprise_lag"), lags, c], axis=1)
-        # Once every variable enters with lags, plain White errors are valid at every horizon (Montiel Olea and
-        # Plagborg-Moller).
-        extra = pd.concat({f"{k}_l{j}": v.shift(j) for k, v in [("surprise", s), *c.items()]
+        # With lags of every variable in, plain White errors work at every horizon (Montiel Olea and Plagborg-Moller,
+        # 2021). When dfl is the outcome I leave its level lags out, as its own lags already carry them and the
+        # design would go singular.
+        aug = [("surprise", s), *((k, v) for k, v in c.items() if k != name)]
+        extra = pd.concat({f"{k}_l{j}": v.shift(j) for k, v in aug
                            for j in range(1, P_LA + 1) if (k, j) != ("surprise", 1)}, axis=1)
         X_la = pd.concat([X, extra], axis=1)
         for h in HORIZONS:
@@ -121,9 +145,11 @@ def sup_wald(t):
     return best, at
 
 
-def run(aoi, start, end, tag, drop_roll=False, variant=""):
+def run(aoi, start, end, tag, drop_roll=False, variant="", wti=False):
     from scipy import stats
     p = pd.read_parquet(INTERIM / "panel_daily.parquet")
+    if wti:
+        p = wti_panel(p)
     s, has_image = surprise(aoi, p.index, variant)
     tests = designs(p, s, start, end, drop_roll)
     rows = []
@@ -154,7 +180,9 @@ def run(aoi, start, end, tag, drop_roll=False, variant=""):
         res["break_date"] = [idx[a].date() if a is not None else None for _, a in sw]
         res["break_5pct"] = res.sup_wald > SUPW_CRIT[0.05]
     res.insert(0, "box", aoi)
-    tag = tag + ("_noroll" if drop_roll else "")
+    if wti:
+        res["outcome"] = res.outcome.replace("dfl", "wti_c1c4")
+    tag = tag + ("_noroll" if drop_roll else "") + ("_wticheck" if wti else "")
     res.to_csv(RESULTS / f"h3_{tag}_{aoi}{variant}.csv", index=False)
     meta = {"box": aoi, "variant": variant, "sample": [start, end],
             "surprise_days": int(has_image[(p.index >= start) & (p.index <= end)].sum()),
@@ -171,12 +199,16 @@ def main():
     ap.add_argument("--drop-roll", action="store_true", help="robustness run from amendment A1")
     ap.add_argument("--variant", choices=["", "ai2", "s1a"], default="", help="detector swap or S1A-only counts")
     ap.add_argument("--reopen", help="reason for opening the holdout a second time")
+    ap.add_argument("--wti-check", action="store_true", help="amendment A1: WTI C1-C4 in place of dfl, to 5 Apr 2024")
     a = ap.parse_args()
     v = f"_{a.variant}" if a.variant else ""
     start, end = (CALIBRATION if a.sample == "calibration" else HOLDOUT)
+    if a.wti_check:
+        assert a.sample == "calibration", "the WTI curve ends in 2024"
+        end = WTI_END
     if a.sample == "holdout":
         open_holdout(f"h3_{a.box}{v}" + ("_noroll" if a.drop_roll else ""), a.reopen)
-    run(a.box, start, end, a.sample, a.drop_roll, v)
+    run(a.box, start, end, a.sample, a.drop_roll, v, a.wti_check)
     return 0
 
 
