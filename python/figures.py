@@ -4,16 +4,20 @@ import sys
 
 import matplotlib.pyplot as plt
 import numpy as np
+import pandas as pd
 from matplotlib.patches import Rectangle
 from shapely.geometry import box, shape
 
 import prometheus_style as ps
-from config import AOIS, INTERIM, RAW, ROOT
+from config import AOIS, CALIBRATION, CUTOFF, INTERIM, RAW, RESULTS, ROOT
 
 OUT = ROOT / "paper" / "figures"
 WIDTH = 6.38  # inches, the text width of the paper class
 LABELS = {"gate": "Gate", "fujairah": "Fujairah", "yanbu": "Yanbu", "ras_tanura": "Ras Tanura", "kharg": "Kharg",
           "malacca": "Malacca (placebo)"}
+# Charts of prices or PortWatch stop at the end of calibration until the spec is frozen; --full draws the holdout too.
+END = CUTOFF if "--full" in sys.argv else CALIBRATION[1]
+START = "2019-01-01"
 
 
 def land(bounds):
@@ -102,10 +106,81 @@ def sar_gate(before="2025-11-15", after="2026-11-15"):
     return fig
 
 
+def panel():
+    return pd.read_parquet(INTERIM / "panel_daily.parquet").loc[START:END]
+
+
+def curve():
+    p = panel()
+    fig, (a, b) = plt.subplots(2, 1, figsize=(WIDTH, 3.6), sharex=True, height_ratios=[1.3, 1])
+    a.plot(p.brent_f1.dropna())
+    a.set_ylabel("Brent, front month ($/bbl)")
+    b.axhline(0, color=ps.WARM, lw=0.8)
+    b.plot(p.dfl.dropna(), lw=0.9)
+    b.set_ylabel("Dated minus front ($/bbl)")
+    fig.align_ylabels()
+    fig.tight_layout(h_pad=0.4)
+    return fig
+
+
+def cot():
+    p = panel()
+    fig, ax = plt.subplots(figsize=(WIDTH, 2.4))
+    ax.axhline(0, color=ps.WARM, lw=0.8)
+    for col, name, c in [("cot_mm_net_brent", "Brent", ps.SERIES[0]), ("cot_mm_net_wti", "WTI", ps.SERIES[1])]:
+        s = p[col].dropna() * 100
+        ax.plot(s.index, s, color=c, label=name)
+        ax.annotate(name, (s.index[-1], s.iloc[-1]), xytext=(4, 0), textcoords="offset points", va="center",
+                    color=ps.INK, fontsize=8)
+    ax.set_ylabel("Managed money net long\n(% of open interest)")
+    ax.legend(loc="upper left", ncol=2)
+    fig.tight_layout()
+    return fig
+
+
+def flow_portwatch():
+    pw = pd.read_parquet(INTERIM / "portwatch.parquet")
+    pw = pw[pw.portname == "Strait of Hormuz"].set_index("date").sort_index().n_tanker.loc[START:END]
+    f = pd.read_parquet(INTERIM / "flow_gate.parquet").loc[START:END]
+    fig, (a, b) = plt.subplots(2, 1, figsize=(WIDTH, 3.8), sharex=True)
+    a.plot(pw.index, pw, color=ps.ROSE, lw=0.6)
+    a.plot(pw.index, pw.rolling(7).mean(), label="7-day mean")
+    a.set_ylabel("PortWatch tanker\ntransits per day")
+    b.scatter(f.index, f.z, s=4, color=ps.ROSE, linewidths=0)
+    b.plot(f.index, f.level)
+    b.set_ylabel("Radar count, log rate\n(dots) and level (line)")
+    fig.align_ylabels()
+    fig.tight_layout(h_pad=0.4)
+    return fig
+
+
+def irf():
+    names = {"brent": ("Brent return", "%", 100), "dfl": ("Dated minus front", "$/bbl", 1),
+             "ovx": ("OVX", "points", 1), "crack": ("RBOB crack", "$/bbl", 1), "tankers": ("Tanker basket", "%", 100)}
+    runs = [(n, RESULTS / f"h3_{t}_gate.csv", c) for n, t, c in
+            [("Calibration", "calibration", ps.SERIES[0]), ("Holdout", "holdout", ps.SERIES[1])]]
+    runs = [(n, pd.read_csv(f), c) for n, f, c in runs if f.exists()]
+    fig, axes = plt.subplots(1, 5, figsize=(WIDTH, 2.3), sharex=True)
+    for ax, (key, (title, unit, k)) in zip(axes, names.items()):
+        ax.axhline(0, color=ps.WARM, lw=0.8)
+        for j, (name, r, c) in enumerate(runs):
+            r = r[r.outcome == key]
+            x = np.arange(len(r)) + 0.15 * (j - (len(runs) - 1) / 2)
+            ax.errorbar(x, r.beta * k, yerr=1.96 * r.se_hac * k, fmt="o", ms=3.5, color=c, lw=1, label=name)
+        ax.set_xticks(range(4), ["1", "5", "10", "20"])
+        ax.set_title(f"{title}\n({unit})", fontsize=8)
+        ax.grid(axis="x", visible=False)
+    axes[2].set_xlabel("Horizon (trading days)")
+    fig.tight_layout(w_pad=0.6)
+    if len(runs) > 1:
+        fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2)
+    return fig
+
+
 def main():
     ps.use(ROOT / "paper" / "fonts")
     OUT.mkdir(parents=True, exist_ok=True)
-    for name in sys.argv[1:] or ["areas"]:
+    for name in [a for a in sys.argv[1:] if not a.startswith("--")] or ["areas"]:
         fig = globals()[name]()
         fig.savefig(OUT / f"{name}.pdf")
         fig.savefig(OUT / f"{name}.png", dpi=200)
