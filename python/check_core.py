@@ -64,7 +64,7 @@ def bootstrap_size():
         Xs = [np.column_stack([np.ones(n), x]) for _ in range(K)]
         ys = [rng.normal(size=n) for _ in range(K)]
         t_obs = np.array([hc.ols_hac(X, yk, 5)["beta"][1] / hc.ols_hac(X, yk, 5)["se_hac"][1] for X, yk in zip(Xs, ys)])
-        tb = hc.bootstrap_tstats(Xs, ys, [1] * K, 5, 499, 10.0, 1000 + rep)
+        tb = hc.bootstrap_tstats(Xs, ys, [1] * K, [5] * K, 499, 10.0, 1000 + rep)
         rejections += (hc.romano_wolf(t_obs, tb) < 0.05).any()
     print(f"romano-wolf family-wise rejections under the null: {rejections}/{reps}")
     assert rejections <= 6  # 6 leaves room for Monte Carlo noise, and a broken test would still go over it

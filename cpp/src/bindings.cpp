@@ -90,7 +90,7 @@ PYBIND11_MODULE(hormuz_core, m) {
     }, py::arg("X"), py::arg("y"), py::arg("lags"));
 
     m.def("bootstrap_tstats", [](const std::vector<Matrix>& Xs, const std::vector<Vector>& ys,
-                                 const std::vector<int>& coef, int lags, int draws, double mean_block,
+                                 const std::vector<int>& coef, const std::vector<int>& lags, int draws, double mean_block,
                                  std::uint64_t seed) {
         py::gil_scoped_release release;
         return bootstrap_tstats(Xs, ys, coef, lags, draws, mean_block, seed);

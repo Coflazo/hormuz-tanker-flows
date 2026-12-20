@@ -21,3 +21,4 @@ keys/
 *.pdb
 *.exp
 *.lib
+*.pyd.old

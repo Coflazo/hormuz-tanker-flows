@@ -92,9 +92,10 @@ OlsResult ols_hac(const Matrix& X, const Vector& y, int lags);
 std::vector<int> stationary_bootstrap_indices(int n, double mean_block, std::uint64_t seed);
 
 // Resamples K regressions on one shared time axis with a single stationary bootstrap, so the dependence between
-// them survives, and gives back B x K centred t-statistics for coefficient coef[k] of regression k.
+// them survives, and gives back B x K centred t-statistics for coefficient coef[k] of regression k. Each regression
+// keeps its own Newey-West lag count, since local projections at longer horizons need more.
 Matrix bootstrap_tstats(const std::vector<Matrix>& Xs, const std::vector<Vector>& ys, const std::vector<int>& coef,
-                        int lags, int draws, double mean_block, std::uint64_t seed);
+                        const std::vector<int>& lags, int draws, double mean_block, std::uint64_t seed);
 
 // Stepdown p-values after Romano and Wolf, for two-sided tests.
 Vector romano_wolf(const Vector& t_obs, const Matrix& t_boot);

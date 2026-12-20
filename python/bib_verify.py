@@ -101,7 +101,7 @@ def main():
             bib, found, ident, abstract, r, status = "", "", row["id"], "", 0.0, "error: %s" % exc
         report.append({"key": row["key"], "status": status, "ratio": round(r, 3), "found_title": found, "id": ident})
         if status == "ok":
-            bibs.append(bib)
+            bibs.append(re.sub(r"month=([A-Za-z]+)", lambda m: "month=" + m.group(1)[:3].lower(), bib))  # biber only knows jan..dec
             notes.append((row["key"], found, row["note"], abstract))
         print("%-18s %-16s %.2f %s" % (row["key"], status[:16], r, found[:70]), flush=True)
         time.sleep(0.3)  # stay polite with the free APIs

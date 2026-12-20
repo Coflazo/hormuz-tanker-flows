@@ -55,15 +55,16 @@ std::vector<int> stationary_bootstrap_indices(int n, double mean_block, std::uin
 }
 
 Matrix bootstrap_tstats(const std::vector<Matrix>& Xs, const std::vector<Vector>& ys, const std::vector<int>& coef,
-                        int lags, int draws, double mean_block, std::uint64_t seed) {
+                        const std::vector<int>& lags, int draws, double mean_block, std::uint64_t seed) {
     const int K = static_cast<int>(Xs.size());
-    if (ys.size() != Xs.size() || coef.size() != Xs.size()) throw std::invalid_argument("Xs, ys and coef must match");
+    if (ys.size() != Xs.size() || coef.size() != Xs.size() || lags.size() != Xs.size())
+        throw std::invalid_argument("Xs, ys, coef and lags must match");
     const int n = static_cast<int>(Xs[0].rows());
     for (const auto& X : Xs)
         if (X.rows() != n) throw std::invalid_argument("all regressions must share one time axis");
 
     Vector beta_hat(K);
-    for (int k = 0; k < K; ++k) beta_hat(k) = ols_hac(Xs[k], ys[k], lags).beta(coef[k]);
+    for (int k = 0; k < K; ++k) beta_hat(k) = ols_hac(Xs[k], ys[k], lags[k]).beta(coef[k]);
 
     Matrix out(draws, K);
 #pragma omp parallel for schedule(dynamic, 8)
@@ -74,7 +75,7 @@ Matrix bootstrap_tstats(const std::vector<Matrix>& Xs, const std::vector<Vector>
             Matrix Xb(n, Xs[k].cols());
             Vector yb(n);
             for (int t = 0; t < n; ++t) { Xb.row(t) = Xs[k].row(idx[t]); yb(t) = ys[k](idx[t]); }
-            const OlsResult r = ols_hac(Xb, yb, lags);
+            const OlsResult r = ols_hac(Xb, yb, lags[k]);
             out(b, k) = (r.beta(coef[k]) - beta_hat(k)) / r.se_hac(coef[k]);
         }
     }
