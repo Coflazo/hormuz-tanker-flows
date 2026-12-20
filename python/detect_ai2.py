@@ -42,9 +42,9 @@ OUT = INTERIM / "ai2"
 CACHE = OUT / "cache"
 PX = 40075016.685578488 / 512 / 2 ** 13
 WIN, PAD, OVERLAP, CONF, NMS_PX, CROP = 2048, 400, 20, 0.9, 10, 120
-# Fetching a scene can take five minutes while the GPU is done in ten seconds, hence the six fetch threads. AHEAD
+# Fetching a scene can take five minutes while the GPU is done in ten seconds, hence the fetch threads. AHEAD
 # stops at 12 because every cached scene takes about 100 MB of disk.
-FETCH, AHEAD = 6, 12
+FETCH, AHEAD = 4, 12
 # The LFS hashes from the pointer files in their repo.
 WEIGHTS = {"s1_frcnn_cmp2_3dff445.pth": "b2b906c1dff8311a50147237a4989766afcc7d1adff34f5ac05afb03dbef6084",
            "s1_attr_c34aa37.pth": "bf86a6e5d8a5705da26effe9ffdf708367cc5e47f27e38d71c2388bd05e03413"}
@@ -211,6 +211,7 @@ def main():
     ap.add_argument("--aoi", nargs="*", default=["gate"])
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--ids", nargs="*", default=None, help="run only these RTC scene ids")
+    ap.add_argument("--since", default="2018-12-01", help="the flow index starts in 2019 and needs two passes before it")
     args = ap.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
     idx = pd.read_parquet(INTERIM / "stac_index.parquet")
@@ -222,7 +223,7 @@ def main():
         for r in prev[prev.status == "ok"].itertuples():
             ok.setdefault((r.aoi, r.relative_orbit), []).append((r.datetime, r.scene_id))
             done.add((r.aoi, r.scene_id))
-    idx = idx[[(a, s) not in done for a, s in zip(idx.aoi, idx.id)]]
+    idx = idx[[(a, s) not in done for a, s in zip(idx.aoi, idx.id)] & (idx.datetime >= pd.Timestamp(args.since, tz="UTC"))]
     if args.ids:
         idx = idx[idx.id.isin(args.ids)]
     idx = idx.sort_values(["aoi", "datetime"])
