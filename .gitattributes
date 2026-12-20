@@ -3,5 +3,13 @@
 *.hpp text eol=lf
 *.py text eol=lf
 *.tex text eol=lf
+*.cls text eol=lf
 *.bib text eol=lf
 *.md text eol=lf
+*.pdf binary
+*.png binary
+*.jpg binary
+*.otf binary
+*.ttf binary
+*.npy binary
+*.parquet binary
