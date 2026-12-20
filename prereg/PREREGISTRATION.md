@@ -67,3 +67,29 @@ Five changes came out of those runs. No test, threshold or holdout date moved.
    1D only starts in 2026, so there is nothing to hold it against. That is why we also build an index from 1A scenes alone and push it through H1 and H3 as a robustness run.
 4. AI2 trained their detector with the two previous passes over the same orbit as extra input channels, and our first adapter gave it blank ones. It now gets the two latest earlier passes on the same relative orbit. Hull length comes from AI2's attribute model and we cut it at the same L as CFAR. We use nothing from the blank version.
 5. Without roll days the run broke, because the design matrix was singular. When the spread is the outcome, its own lags already span the lags of the spread level, so in that case we stopped adding the level lags as controls in the lag-augmented regression. It moved the spread's lag-augmented p values in calibration at h = 1, 5, 10 and 20 from 0.22, 0.12, 0.47 and 0.29 to 0.19, 0.06, 0.40 and 0.30. All of them stay above 0.05.
+
+**A3.** Added 20 Dec 2026. From GFW we pulled 2019 to 2025 only, and the table gives the mean dark share per year over days with any detection.
+
+| Year | Gate days | Gate | Malacca days | Malacca | Gate minus Malacca |
+|---|---|---|---|---|---|
+| 2019 | 83 | 0.538 | 70 | 0.391 | 0.147 |
+| 2020 | 90 | 0.490 | 75 | 0.392 | 0.099 |
+| 2021 | 93 | 0.409 | 71 | 0.375 | 0.033 |
+| 2022 | 85 | 0.284 | 70 | 0.166 | 0.118 |
+| 2023 | 86 | 0.251 | 55 | 0.147 | 0.104 |
+| 2024 | 94 | 0.206 | 56 | 0.125 | 0.081 |
+| 2025 | 90 | 0.175 | 54 | 0.165 | 0.010 |
+
+Malacca is far from the war and its share also falls by more than half, so the drop is most likely GFW matching more ships to AIS as the years go on. The registered test holds 2026 against a mean that the early years pull up, so a real rise can still come out as no change. We keep it as the primary H2 test and report it as registered.
+
+We add one more test next to it. It takes the gate's change in dark share from 2025 to 2026 and subtracts Malacca's change over the same two years. It is one-sided and uses the same block bootstrap as the registered test (blocks of 20 image days, 2,000 draws, seed 20261216). The boxes are imaged on different days, so we compare year means, and we take 2025 because it is the last calibration year.
+
+| Years | Gate change minus Malacca change | One-sided p |
+|---|---|---|
+| 2024 to 2025, calibration check | -0.071 | 1.00 |
+
+From one calibration year to the next the gap moved by up to 0.085. We would not make much of a 2026 change below that, even with a small p.
+
+H2 says tanker detections. GFW gives no ship type when AIS did not match a detection, so both tests count every detection in the box. The matched ones do have a type, but if we kept only matched tankers the share would go up for no real reason.
+
+Tankers that carry Iranian crude to China pass through Malacca too, so the war could shift that box as well.

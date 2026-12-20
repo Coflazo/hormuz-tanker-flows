@@ -2,6 +2,8 @@
 matched every Sentinel-1 detection against AIS, and a detection without a match is what I call dark here.
 
 GFW only splits radar ships into fishing and non-fishing, with no tanker label, so I count every detection in the box.
+
+See A3 in the prereg for why there is a second test against Malacca.
 """
 import argparse
 import io
@@ -23,6 +25,7 @@ API = "https://gateway.api.globalfishingwatch.org/v3/4wings/report"
 DATASET = "public-global-sar-presence:latest"
 OUT = RAW / "gfw"
 DRAWS, BLOCK, SEED = 2000, 20, 20261216
+CONTROL = "malacca"
 
 
 def token():
@@ -97,6 +100,16 @@ def test(cal, hold, seed=SEED):
     return d, float(np.mean(draws - d >= d))
 
 
+def did(g0, g1, m0, m1, seed=SEED):
+    """Same resampling as test(), on the gate's change from g0 to g1 minus Malacca's. The boxes are imaged on
+    different days, hence year means."""
+    rng = np.random.default_rng(seed)
+    gap = lambda f: (f(g1) - f(g0)) - (f(m1) - f(m0))
+    d = gap(np.mean)
+    draws = np.array([gap(lambda x: block_mean(x, rng)) for _ in range(DRAWS)])
+    return d, float(np.mean(draws - d >= d))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("sample", choices=["calibration", "holdout"])
@@ -108,6 +121,11 @@ def main():
     cal = daily(tok, a.aoi, range(y0, y1 + 1))
     res = {"aoi": a.aoi, "dataset": DATASET, "cal_days": len(cal), "cal_share": float(cal.share.mean()),
            "cal_share_by_year": cal.share.groupby(cal.index.year).mean().round(4).to_dict()}
+    yr = lambda df, y: df.share[df.index.year == y].to_numpy()
+    if a.aoi != CONTROL:
+        ctl = daily(tok, CONTROL, range(y0, y1 + 1))
+        d, p = did(yr(cal, y1 - 1), yr(cal, y1), yr(ctl, y1 - 1), yr(ctl, y1))
+        res["a3_check"] = {"years": [y1 - 1, y1], "diff": float(d), "p_one_sided": p}
     if a.sample == "holdout":
         res["commit"] = open_holdout(f"h2_{a.aoi}", a.reopen)
         hold = daily(tok, a.aoi, [int(HOLDOUT[0][:4])])
@@ -115,6 +133,10 @@ def main():
         diff, p = test(cal.share.to_numpy(), hold.share.to_numpy())
         res |= {"hold_days": len(hold), "hold_share": float(hold.share.mean()), "diff": float(diff), "p_one_sided": p,
                 "draws": DRAWS, "block": BLOCK, "seed": SEED}
+        if a.aoi != CONTROL:
+            ctl_hold = daily(tok, CONTROL, [int(HOLDOUT[0][:4])])
+            d, p = did(yr(cal, y1), hold.share.to_numpy(), yr(ctl, y1), ctl_hold.share.to_numpy())
+            res["a3"] = {"years": [y1, y1 + 1], "control": CONTROL, "diff": float(d), "p_one_sided": p}
     (RESULTS / f"h2_{a.sample}_{a.aoi}.json").write_text(json.dumps(res, indent=2, default=str))
     print(json.dumps(res, indent=2, default=str))
     return 0
@@ -126,6 +148,10 @@ if __name__ == "__main__":
         same = test(rng.normal(0.3, 0.05, 600), rng.normal(0.3, 0.05, 200))[1]
         up = test(rng.normal(0.3, 0.05, 600), rng.normal(0.4, 0.05, 200))[1]
         assert same > 0.05 and up < 0.01, (same, up)
-        print("selftest ok", round(same, 3), up)
+        g0, m0 = rng.normal(0.3, 0.05, 100), rng.normal(0.3, 0.05, 100)
+        drift = did(g0, rng.normal(0.2, 0.05, 100), m0, rng.normal(0.2, 0.05, 100))[1]
+        gate_up = did(g0, rng.normal(0.4, 0.05, 100), m0, rng.normal(0.3, 0.05, 100))[1]
+        assert drift > 0.05 and gate_up < 0.01, (drift, gate_up)
+        print("selftest ok", round(same, 3), up, round(drift, 3), gate_up)
         sys.exit(0)
     sys.exit(main())
