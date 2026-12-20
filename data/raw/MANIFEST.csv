@@ -1,0 +1,30 @@
+file,url,bytes,sha256,retrieved_utc
+gpr_daily.xls,https://www.matteoiacoviello.com/gpr_files/data_gpr_daily_recent.xls,3284992,9574a845c0aa434bc35b30a8e7d6142feebced84de3aa9da0a10cb9cb43dd223,2026-12-20T02:46:45+00:00
+cboe_ovx.csv,https://cdn.cboe.com/api/global/us_indices/daily_prices/OVX_History.csv,91154,bb1eb708d3af4a45eadbaa10b0ae449e126c6628b4ee0c89a21c7f7cf9708b90,2026-12-20T02:46:45+00:00
+eu_oil_bulletin_history.xlsx,https://energy.ec.europa.eu/document/download/906e60ca-8b6a-44e7-8589-652854d2fd3f_en?filename=Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx,4526964,e87a99afc44d598f622aae6e689dd4959bd12d2f5e87b0c0e88ec66c05008d5f,2026-12-20T02:46:46+00:00
+portwatch_strait_of_hormuz.csv,https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query where portname='Strait of Hormuz',349016,11316120979c297931fb22b481475d9c574d5325f27bd5d999067734a4921a57,2026-12-20T02:46:48+00:00
+portwatch_malacca_strait.csv,https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query where portname='Malacca Strait',373858,2b9e6ac6a4a60cfea22fe22fe84e855ace6fe1eefdfc86512c5ab05765504757,2026-12-20T02:46:50+00:00
+portwatch_bab_el_mandeb_strait.csv,https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query where portname='Bab el-Mandeb Strait',366047,6fb62ea921dc2c9d26a6d0c5d17261279ba1cba1b31ba4ab56da3a6a4c8473d4,2026-12-20T02:46:52+00:00
+portwatch_suez_canal.csv,https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query where portname='Suez Canal',335514,5e8836b5c365f72505e4f599c757b6656d2827e2b5c1d3005b5bd66d7880223f,2026-12-20T02:46:54+00:00
+portwatch_cape_of_good_hope.csv,https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Chokepoints_Data/FeatureServer/0/query where portname='Cape of Good Hope',360741,b13bd6b8fdb1eebf3e4be2c196c8689634bd2054eebca46798f22d46448d95e3,2026-12-20T02:46:56+00:00
+yahoo_BZ_F.csv,yfinance:BZ=F,317627,a9aca6a9b29332969c172635f324684ea6088b84e46a9e918223a46ae926357e,2026-12-20T02:46:58+00:00
+yahoo_CL_F.csv,yfinance:CL=F,321240,232490e1ec2cda639f5989086c197492bade2512f04fd901de058b3cb0c08928,2026-12-20T02:47:00+00:00
+yahoo_RB_F.csv,yfinance:RB=F,334299,8556436d898c753f2462fee5b03041b65cdf8520af659ff099a0847a07a403c6,2026-12-20T02:47:01+00:00
+yahoo_HO_F.csv,yfinance:HO=F,333483,c376c5460667f12614568bf6f26d169442464f582a8f214c560e21e90292715e,2026-12-20T02:47:02+00:00
+yahoo_FRO.csv,yfinance:FRO,323771,500739436ecce033e4eeb3a7063cc43bfb24e16fe10f2d37cc7355aff1d8204a,2026-12-20T02:47:03+00:00
+yahoo_DHT.csv,yfinance:DHT,324814,f121779e1e10b4dc01405c098e15423cd46800ff7db4aaaf70b6304cf999ed66,2026-12-20T02:47:05+00:00
+yahoo_INSW.csv,yfinance:INSW,273677,937f1bc144dfe2c8f8ddfabadbe9e2890729a080a04ba77942cb0ad15c1937de,2026-12-20T02:47:06+00:00
+yahoo_TNK.csv,yfinance:TNK,323504,88be2f0de9595f7058c7c6b6dfb13b5a81fe074b0145b97725a4faa7eb10fad1,2026-12-20T02:47:07+00:00
+yahoo_STNG.csv,yfinance:STNG,313868,82aa533a0c11f1e6011b9844d6c95b04e3b4aaccf94d097d2933a252f3e01f4e,2026-12-20T02:47:08+00:00
+yahoo_OVX.csv,yfinance:^OVX,311040,56f863dbbe770b7d0bf9251eea13e3c41b105dd9fbf96cd00b6661ddc8b975f4,2026-12-20T02:47:09+00:00
+yahoo_DX-Y_NYB.csv,yfinance:DX-Y.NYB,308315,cf606661a4f2f0f2e9962846e9df14f79fb4fa6027eb8b8ee3368ba796474a00,2026-12-20T02:47:11+00:00
+yahoo_TNX.csv,yfinance:^TNX,318670,4dbd998e349e07c966ab14c1dd8baf6907cfeb3d572eb00d6f7c68ec41c5d818,2026-12-20T02:47:12+00:00
+cftc_disagg_crude.csv,https://www.cftc.gov/files/dea/history/fut_disagg_txt_2015-2026.zip,2065179,63dbb8c5b28fe25b6ebca3032dae70beeceb3cecc528ebcc51bd881af94fdef7,2026-12-20T02:47:29+00:00
+eia_brent_spot.xls,https://www.eia.gov/dnav/pet/hist_xls/RBRTEd.xls (curl),454144,33adad6a96acf2c4a1f4d53c77de3e74010709cfbae173a3aaee035fc0444cef,2026-12-20T02:49:42+00:00
+eia_wti_spot.xls,https://www.eia.gov/dnav/pet/hist_xls/RWTCd.xls (curl),473088,dcf3dd2090147993a77c7149187ec496d74c7b0b67a7924d5feaa47890ad15e8,2026-12-20T02:49:42+00:00
+eia_wti_c1.xls,https://www.eia.gov/dnav/pet/hist_xls/RCLC1d.xls (curl),494592,df9e9e02b58511bf1818f4467ad522bc3718591872fbe1923f9610c6b20cbdae,2026-12-20T02:49:42+00:00
+eia_wti_c2.xls,https://www.eia.gov/dnav/pet/hist_xls/RCLC2d.xls (curl),468480,d53726bd02c509cbf2ce424feba2925eadabb5f9a551f34de1acf9da26fe4544,2026-12-20T02:49:42+00:00
+eia_wti_c3.xls,https://www.eia.gov/dnav/pet/hist_xls/RCLC3d.xls (curl),496640,f42de68a7d1204860accbdadbe924fa451df1884a30bd4756d70147c4cbd2a02,2026-12-20T02:49:42+00:00
+eia_wti_c4.xls,https://www.eia.gov/dnav/pet/hist_xls/RCLC4d.xls (curl),466944,73d8ad4ffa917e7feacc15cf617a73e009f47c22eb39c45091daa1e21108bce6,2026-12-20T02:49:42+00:00
+eia_us_crude_stocks_weekly.xls,https://www.eia.gov/dnav/pet/hist_xls/WCESTUS1w.xls (curl),130560,367653e2962d0ad715fd3c1ac14a710ec5c004b5aea2674a4b654cf5cea8bddd,2026-12-20T02:49:42+00:00
+ecb_fx_hist.zip,https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip (curl),645404,7145e0d05166f7b4099d2aaddffa6d9cddefce8be6b3ceec7a3d6e46ebb6f4a7,2026-12-20T02:49:42+00:00

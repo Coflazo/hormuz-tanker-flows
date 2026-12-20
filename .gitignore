@@ -1,6 +1,7 @@
 .venv/
 build/
-data/raw/
+data/raw/*
+!data/raw/MANIFEST.csv
 data/interim/
 *.pyd
 __pycache__/
@@ -16,3 +17,7 @@ __pycache__/
 *.toc
 .env
 keys/
+*.ilk
+*.pdb
+*.exp
+*.lib

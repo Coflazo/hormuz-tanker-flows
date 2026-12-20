@@ -16,3 +16,6 @@ requests
 pybind11
 svglib
 reportlab
+xlrd
+openpyxl
+pypdf
