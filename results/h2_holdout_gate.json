@@ -1,0 +1,40 @@
+{
+  "aoi": "gate",
+  "dataset": "public-global-sar-presence:latest",
+  "cal_days": 621,
+  "cal_share": 0.33455873568704164,
+  "cal_share_by_year": {
+    "2019": 0.5377,
+    "2020": 0.4904,
+    "2021": 0.4085,
+    "2022": 0.2845,
+    "2023": 0.2514,
+    "2024": 0.2065,
+    "2025": 0.1755
+  },
+  "a3_check": {
+    "years": [
+      2024,
+      2025
+    ],
+    "diff": -0.07101170388197295,
+    "p_one_sided": 1.0
+  },
+  "commit": "c5fac1bc411dae967373d518553a0cf34268317d",
+  "hold_days": 121,
+  "hold_share": 0.6049387172343444,
+  "diff": 0.2703799815473028,
+  "p_one_sided": 0.0,
+  "draws": 2000,
+  "block": 20,
+  "seed": 20261216,
+  "a3": {
+    "years": [
+      2025,
+      2026
+    ],
+    "control": "malacca",
+    "diff": 0.4603852601225537,
+    "p_one_sided": 0.0
+  }
+}

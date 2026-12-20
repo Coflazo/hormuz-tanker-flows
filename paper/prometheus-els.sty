@@ -19,7 +19,7 @@
 \RequirePackage[style=authoryear,maxcitenames=2,maxbibnames=10,uniquename=false,uniquelist=false,backend=biber,
   doi=true,url=false]{biblatex}
 \RequirePackage{hyperref}
-\AtEveryBibitem{\clearfield{issn}\clearfield{month}\clearfield{isbn}}
+\AtEveryBibitem{\clearfield{issn}\clearfield{isbn}\ifentrytype{online}{}{\clearfield{month}}}
 
 % Palette, from prometheuscapital.nl and the desk deck
 \definecolor{pcred}{HTML}{70001E}

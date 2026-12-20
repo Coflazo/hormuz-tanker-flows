@@ -12,14 +12,23 @@
 \begin{document}
 \logos
 \begin{frontmatter}
-\title{[Title]\tnoteref{t1}}
+\title{Counting tankers through the Strait of Hormuz by radar during the 2026 closure\tnoteref{t1}}
 \tnotetext[t1]{Main contract ICE Brent, front month. Petrol leg NYMEX RBOB. No data after the close of 16 December 2026
   enters the paper. Not investment advice.}
 \author{Cagan Oflazoglu}
 \affiliation{organization={Commodities Desk (Oil \& Gas), Prometheus Capital},city={Amsterdam},country={The Netherlands}}
 
 \begin{abstract}
-[Summary paragraph.]
+Does free satellite radar over the Strait of Hormuz tell an oil desk anything the market does not already know? We
+count large ships in every Sentinel-1 image of six boxes since 2017 with a constant false alarm rate detector written
+in C++, turn the counts into a daily flow index with a local level model, and test five hypotheses that we registered
+before opening 2026, the year of the war and the closure, as a holdout. The radar sees the traffic and sees past AIS:
+its count followed PortWatch transits in calibration, and the share of Global Fishing Watch radar detections at the
+gate with no AIS match rose from 0.335 before the war to 0.605 in 2026 ($p < 0.001$), with no such rise at Malacca.
+Prices did not follow the count: in the holdout not one of the 20 local projections of Brent, the Dated Brent
+spread, OVX, the petrol crack and tanker equities survives the Romano-Wolf correction. The nowcast of transits also
+loses to its benchmark, and the trading rule we registered has a Sharpe ratio of $-0.35$. In a closure that everyone can see, the
+satellite pass arrives after the news.
 \end{abstract}
 
 \begin{keyword}
@@ -29,23 +38,40 @@ Strait of Hormuz \sep Sentinel-1 \sep synthetic aperture radar \sep oil prices \
 \end{frontmatter}
 
 \begin{keypoints}
-  \item{} [Key point]
-  \item{} [Key point]
-  \item{} [Key point]
+  \item{} The radar count at the gate halved when the war began while AIS transits fell by 96\%, and the unmatched
+  share of radar detections went from 0.335 to 0.605: most of what still moved was dark.
+  \item{} No registered price test survives in 2026: 0 of 20 local projections, a negative out-of-sample $R^2$ for the
+  nowcast and a Sharpe ratio of $-0.35$ for the trading rule.
+  \item{} Our filter, fitted on years of steady traffic, needed months to learn the closure, and by then its surprise only
+  repeated what Brent had taken in during the first days of March.
 \end{keypoints}
 
 \section{Thesis and summary}
-[One page at most.]
+We went in with the idea that radar could see the tankers in the strait before prices did, because Sentinel-1
+images the gate every few days whatever the weather and whether or not a ship broadcasts its position. Half of that
+held. The radar count followed PortWatch transits in calibration and added to a nowcast of them, and in 2026 it kept
+seeing ships after AIS had all but gone quiet: the count at the gate fell from 8.8 detections per imaged day over 2019
+to 2025 to 4.1 from March to December, while PortWatch transits fell from 50.2 a day to 2.15. The
+gap is dark traffic, since the share of radar detections with no AIS match rose from a third to three fifths (H2).
+
+On prices it failed. Once we opened the holdout, none of the 20 registered price tests survived (H3), last week's
+PortWatch mean beat the nowcast (H1) and the trading rule lost money while buy and hold made money (H5). Our reading
+is that the radar was right but late. Everyone knew about the closure within days and Brent had priced it by the end
+of March, and our filter, fitted on seven years of steady traffic, kept reporting the same bad news for months after
+that.
+
+So for the desk the radar is a way to check the flow numbers others publish and to count the ships that public
+tracking misses. It is not a price signal in a crisis that is on every front page, though a reopening could change
+that, and Section~\ref{sec:outlook} says what we would need to catch one.
 
 \section{Market fundamentals}
 \label{sec:market}
-We take the size of the shock from the IEA and from our own data (Table~\ref{tab:shock}). The war began on
-28 February 2026, and in the IEA's numbers the flow through the strait fell to about a seventh of its old 20 million
-barrels a day (mb/d) over the spring and had not reached half of it by August \parencite{iea2026june,iea2026sep}. The
-member countries of the International Energy Agency (IEA) answered on 11 March with the largest stock release they
-had ever agreed, and Saudi Arabia and the United Arab Emirates pushed crude around the strait through their pipelines
-to Yanbu on the Red Sea and to Fujairah on the Gulf of Oman, until attacks on both routes in late summer cut what they
-could ship.
+Table~\ref{tab:shock} sets out the size of the shock, from the International Energy Agency (IEA) and from our own data. After the war began on
+28 February 2026, the IEA saw the flow through the strait drop to about a seventh of its old 20 million barrels a day
+(mb/d) over the spring, and it was still under half by August \parencite{iea2026june,iea2026sep}. On 11 March the
+IEA's member countries agreed the largest stock release in its history. Saudi Arabia and the United Arab Emirates sent
+crude around the strait by pipeline, to Yanbu on the Red Sea and to Fujairah on the Gulf of Oman, until attacks on both
+routes in late summer cut what they could ship.
 
 In PortWatch, the IMF's count of ships through each chokepoint, the tankers all but vanish from Hormuz in March
 \parencite{cerdeiro2020,arslanalp2021}. PortWatch is built from the position reports ships send over the automatic
@@ -102,10 +128,9 @@ about Hormuz.
 \section{Term structure}
 \subsection{Curve}
 Dated Brent prices North Sea cargoes loading in the next ten days to a month, and the front ICE future settles on a
-later month, so Dated climbs above the front when prompt barrels get scarce. Over 2019 to 2025 that gap was small and
-rarely above \$3 a barrel, while in 2026 it spent a third of all trading days above \$5 and twice averaged over \$15
-for a month, in April and again in October (Table~\ref{tab:curve}, Figure~\ref{fig:curve}). Our first choice was the WTI curve, but EIA stopped its WTI futures series on 5 April 2024 and nothing free we could
-find carries it on. Amendment A1 put the Dated minus
+later month, so Dated climbs above the front when prompt barrels get scarce. In 2026 it was above \$5 on a third of all trading days and averaged over \$15 in both April and October, where over
+2019 to 2025 it had been above \$3.06 on only 5\% of days (Table~\ref{tab:curve}, Figure~\ref{fig:curve}). We meant to use the WTI curve here, but EIA's WTI futures series stops on 5 April 2024 and nothing free we could
+find has it after that. Amendment A1 put the Dated minus
 front spread in its place, which also sits closer to the Brent contract we trade, and up to that date we still run
 the WTI version as a check.
 
@@ -133,25 +158,23 @@ the WTI version as a check.
   Finance.}\label{fig:curve}\end{figure}}
 
 \subsection{Positioning}
-We checked whether hedge funds and other speculators bought into the rally, and they did not. CFTC only reports the NYMEX Brent last day future, which settles on ICE Brent, and there managed money was close to
-flat all year, with its biggest net long of 2026 in January, before the war (Table~\ref{tab:curve},
-Figure~\ref{fig:cot}).
+The CFTC reports on the NYMEX Brent last day future rather than ICE Brent itself, and managed money in it stayed near
+flat through the war, with its biggest net long of 2026 in January (Table~\ref{tab:curve}, Figure~\ref{fig:cot}).
 \slot{figures/cot.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/cot.pdf}
   \caption{Managed money net long as a share of open interest, NYMEX Brent last day and WTI.}\source{CFTC
   disaggregated Commitments of Traders.}\label{fig:cot}\end{figure}}
 
 \subsection{Optionality}
-Option prices tell a different story from the curve. OVX, which Cboe computes from options on the United States Oil Fund, went from 64.7 the day before the war to 120.9
-twelve days later. That is higher than its 2022 peak after Russia invaded Ukraine and far below April 2020, and by
-December the index had come back to its 2025 level while the strait was still shut (Table~\ref{tab:curve}). Since the fund holds WTI futures, it only picks up Brent risk through
-the close link between the two crudes.
+OVX nearly doubled in the twelve days after the war began and was back at its 2025 level by December
+(Table~\ref{tab:curve}). Cboe computes it from options on the United States Oil Fund, which holds WTI futures, so it
+reads Brent risk only through the link between the two crudes.
 
 \section{Statistical overlay}
 \subsection{From radar images to a flow index}
 \label{sec:method}
-How does a tanker become a number? Sentinel-1 is a family of radar satellites (1A, and since 2025 also 1C and 1D)
-that image the strait every few days, by day or night and through cloud, because a synthetic aperture radar (SAR)
-sends out its own microwave pulse and records what comes back \parencite{torres2012}. A steel hull sends back far
+Sentinel-1 is the European radar mission, flown in 2026 by 1A, 1C and 1D, and its synthetic aperture radar (SAR)
+sends its own microwave pulse and records the echo, so it sees the strait through cloud and at night every few days
+\parencite{torres2012}. A steel hull sends back far
 more energy than open water, so a ship shows up as a small bright patch on a dark sea (Figure~\ref{fig:sar}). We read
 every scene of each box from the Microsoft Planetary Computer at 20 m onto one fixed grid, so the land mask and the
 filters below line up from one scene to the next.
@@ -167,7 +190,7 @@ pixel window and leave out the central 21 by 21 pixels. A very large crude carri
 the gap keeps its hull out of its own clutter estimate. Pixels whose ring is more than half land or image edge are skipped, and
 neighbouring target pixels are merged into one detection with a length. The detector is written in C++ with OpenMP
 and works from summed-area tables, so each pixel costs the same few operations whatever the window size
-(Appendix~\ref{app:detector} lists the test).
+(\ref{app:detector} lists the test).
 
 Not every bright patch is a moving tanker. Oil platforms, buoys and piers come back just as bright and never move,
 so we split each box into 100 m cells and drop every cell that lights up in at least 30\% of calibration scenes. We
@@ -249,7 +272,11 @@ The test asks whether the radar term lowers the squared forecast error, measured
 \end{equation}
 and tested one-sided with the adjusted mean squared error test of \textcite{clark2007}.
 
-[Result of H1.]
+The radar term helped in calibration, where the out-of-sample $R^2$ was 0.009 with a one-sided Clark-West $p$ of
+0.013 (Table~\ref{tab:h1}), and hurt in the holdout, where it was $-0.066$ with $p = 0.95$ over 163 forecasts. That
+fails H1, although on matched days the rank correlation between the radar count and PortWatch went up from 0.14 to
+0.22. With transits down to a handful a day, last week's PortWatch mean was hard to beat, and the radar, still
+counting the ships PortWatch missed (H2), mostly added noise.
 \slot{tables/h1.tex}{\input{tables/h1.tex}}
 
 \subsection{Do dark ships show up? (H2)}
@@ -259,7 +286,10 @@ more of the gate detections should be unmatched in 2026 than before. We test tha
 block bootstrap, as registered, and with the second test of amendment A3, which takes the gate's change from 2025 to
 2026 minus Malacca's because the unmatched share fell in both boxes from 2019 to 2025.
 
-[Result of H2.]
+The unmatched share at the gate rose from 0.335 over 2019 to 2025 to 0.605 in 2026, on 121 days with detections,
+and none of the 2,000 bootstrap draws came close to that gap (Table~\ref{tab:h2}). Against Malacca the rise is larger
+still, 0.460, because the gate went up from 0.175 in 2025 while the Malacca share fell a little. On the average day of
+the war, more than half of what GFW's radar saw at the gate had no AIS track, so H2 holds under both tests.
 \slot{tables/h2.tex}{\input{tables/h2.tex}}
 
 \subsection{Do prices react? (H3)}
@@ -278,10 +308,21 @@ Newey-West errors with $h + 5$ lags \parencite{newey1987} and the lag-augmented 
 as a second check. The pre-registration says that H3 fails if no test survives Romano-Wolf in the holdout, and that
 such a result is the main finding.
 
-[Result of H3.]
+No test survives. The smallest Romano-Wolf $p$ in the holdout is 0.83, the lag-augmented $p$ values and the block
+permutation give the same answer, and the holdout estimates in Figure~\ref{fig:irf} sit on both sides of zero with
+bands far wider than in calibration (Table~\ref{tab:h3}). The OVX estimates at 10 and 20 days even have $t$ statistics
+above 2 with the wrong sign. By the rule we wrote down in advance this is the main finding of the paper: in 2026 a flow
+surprise at the gate told us nothing about Brent, the Dated minus front spread, OVX, the petrol crack or tanker
+equities over the next month that the controls did not already carry.
+
+Figure~\ref{fig:flow} shows why. The local level was fitted on seven years of steady traffic, where the drift variance $q$ came out
+at $1.2 \times 10^{-5}$ against an image noise $h$ of 0.22, so when the count halved in March the filter took the rest
+of the year to follow it. On 55\% of image days from March to December the surprise was below $-1$, against 15\% in
+calibration, so it stopped being news about the next tanker and became a slow signal of the war itself, which Brent
+had taken in during the first days of March.
 \slot{tables/h3.tex}{\input{tables/h3.tex}}
 \slot{figures/irf.pdf}{\begin{figure}[H]\centering\includegraphics[width=\linewidth]{figures/irf.pdf}
-  \caption{[Caption.]}\label{fig:irf}\end{figure}}
+  \caption{Local projection estimates of $\beta_h$ with 95\% Newey-West bands, calibration and holdout.}\label{fig:irf}\end{figure}}
 
 \subsection{Can it be traded? (H5)}
 A desk can only use the surprise if it pays after costs. The rule was fixed in the pre-registration: at the close of
@@ -291,7 +332,10 @@ crosses a roll. We report the Sharpe ratio, the deflated Sharpe ratio of \textci
 ran counted as a trial, the SPA test of \textcite{hansen2005} against zero and against buy and hold, and the largest
 drawdown.
 
-[Result of H5.]
+The rule lost money. It traded 36 times in 2026 and was in the market on 178 of 241 days, for a total log return of
+$-0.170$, a Sharpe ratio of $-0.35$ and a largest drawdown of 0.566 in log terms, while buy and hold had a Sharpe ratio
+of 0.79 (Table~\ref{tab:h5}). With the surprise mostly below $-1$, the rule was long Brent on 77 to 86\% of days from
+March to June, right through the fall from \$118 to \$72. H5 fails as well: neither SPA test comes close to rejecting, and the deflated Sharpe probability is 0.37.
 \slot{tables/h5.tex}{\input{tables/h5.tex}}
 
 \subsection{Petrol at the pump (H4)}
@@ -300,24 +344,43 @@ pump prices before tax follow Brent up faster than down, the rockets and feather
 with a weekly error correction model of Euro-super 95 on Brent in euros that has separate adjustment speeds above and
 below the long-run relation.
 
-[Result of H4.]
+Both adjustment terms came out positive in 2026, 0.053 a week with the pump above its long-run relation and 0.215
+below it, so the pump price did not move back towards the relation we fitted on calibration at all, and the Wald test
+of equal speeds gives $p = 0.47$ over 50 weeks (Table~\ref{tab:h4}). That fits a year in which the RBOB crack
+averaged more than \$40 a barrel from May to August, against \$16.47 over 2019 to 2025, so in 2026 the refining
+margin, more than crude, set what Dutch drivers paid.
 \slot{tables/h4.tex}{\input{tables/h4.tex}}
 
 \subsection{Robustness}
-[Placebo, permutation, detector swap, break test, roll days.]
+The placebo and the variants agree with the main runs (Table~\ref{tab:robust}). At Malacca the count has no forecasting power for Hormuz transits or for prices, in calibration and in 2026 alike. The Sentinel-1A only index, which avoids the switch to 1C and
+1D, did best of all in calibration with $R^2 = 0.016$ and $p = 0.002$, and failed in 2026 like the main index.
+Dropping roll days, swapping in the WTI curve up to April 2024 and the block permutation all leave H3 without a
+survivor, where one permutation $p$ of 20 below 0.05 in calibration is about what chance gives. The sup-Wald test finds
+no break in the calibration years. The AI2 detector finishes its run over the gate after this version, and amendment A4
+fixes in advance how its column is added.
 \slot{tables/robustness.tex}{\input{tables/robustness.tex}}
 
-\section{Outlook and risks}
-[Outlook.]
+\section{Outlook and risks}\label{sec:outlook}
+The strait was still closed at our cutoff, with PortWatch counting almost no tankers in December, so the radar's
+best use right now is to check the official and AIS based flow numbers and to count the dark traffic, which H2 shows
+is most of what still moves. We would not trade Brent on the count. A reopening could change that, because the first
+ships through would be news that AIS might miss and a radar pass would not, and for that case the filter needs a drift
+variance that can follow a break within days rather than months, fitted on breaks like 2026 and not on years of steady traffic.
+
+The biggest risk to this reading is that the holdout is one year in one regime, so a null in 2026 says little about
+quieter years, where the calibration nowcast did work. Our detector also counts any hull of 230 m or more, so a tanker at anchor and
+one under way look the same, and the gate is imaged about every four days in calibration and every two in 2026, from
+three satellites. And GFW's matching changes over time, which is why amendment A3 tests the gate against Malacca.
 
 \appendix
 \section{Model, data and sources}
 \subsection{Pre-registration}
-We wrote the hypotheses, tests and samples into \texttt{prereg/PREREGISTRATION.md} before we opened any outcome
-data, with calibration from 1 January 2019 to 31 December 2025 and the holdout from 1 January to 16 December 2026.
-A script opens the holdout once for each test and records the commit it ran on, and every trading rule we ever tried
-goes into \texttt{results/trials.csv}, which sets the trial count for the deflated Sharpe ratio
-\parencite{bailey2014}. Table~\ref{tab:amend} lists the four amendments, all of them written before the holdout was
+Before we opened any outcome data we wrote the hypotheses, tests and samples into
+\nolinkurl{prereg/PREREGISTRATION.md}, with calibration from 1 January 2019 to 31 December 2025 and the holdout from
+1 January to 16 December 2026. Each test opens the holdout through one script that logs the commit it ran on. H2 is the only test we opened
+twice, because the first run stopped on a time-out from the GFW server before it wrote any result. And
+\nolinkurl{results/trials.csv} keeps every trading rule we ever tried, which gives the trial count for the deflated
+Sharpe ratio \parencite{bailey2014}. Table~\ref{tab:amend} lists the four amendments, all of them written before the holdout was
 opened.
 
 \begin{table}[H]
@@ -340,10 +403,11 @@ opened.
 \end{table}
 
 \subsection{Detector}\label{app:detector}
-The CFAR test at the heart of the C++ core is in \texttt{cpp/src/cfar.cpp}.
+The two listings below are the CFAR test at the heart of the C++ core, from \nolinkurl{cpp/src/cfar.cpp}, and the
+Romano-Wolf stepdown over the bootstrap draws, from \nolinkurl{cpp/src/inference.cpp}.
 \lstinputlisting[language=C++,firstline=89,lastline=101,firstnumber=89]{../cpp/src/cfar.cpp}
 
-The Romano-Wolf stepdown over the bootstrap draws is in \texttt{cpp/src/inference.cpp}.
+
 \lstinputlisting[language=C++,firstline=110,lastline=137,firstnumber=110]{../cpp/src/inference.cpp}
 
 \subsection{Data}

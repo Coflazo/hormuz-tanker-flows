@@ -1,2 +1,3 @@
 timestamp,sample,rule,sharpe_daily,n
 2026-12-20T09:23:40+00:00,calibration,"{'box': 'gate', 'cost_bps': 3.0, 'direction': -1, 'hold': 5, 'threshold': 1.0}",0.03377330559031165,1763
+2026-12-20T12:00:59+00:00,holdout,"{'box': 'gate', 'cost_bps': 3.0, 'direction': -1, 'hold': 5, 'threshold': 1.0}",-0.021772005603816612,241

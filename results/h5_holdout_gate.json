@@ -1,0 +1,27 @@
+{
+  "box": "gate",
+  "sample": [
+    "2026-01-01",
+    "2026-12-16"
+  ],
+  "rule": {
+    "threshold": 1.0,
+    "hold": 5,
+    "direction": -1,
+    "cost_bps": 3.0
+  },
+  "days": 241,
+  "trades": 36,
+  "days_in_market": 178,
+  "sharpe_annual": -0.3456198742248205,
+  "total_log_return": -0.16979578791334438,
+  "max_drawdown": 0.5663542005396267,
+  "buy_hold_sharpe_annual": 0.7928662345675925,
+  "deflated_sharpe_prob": 0.3670497127535777,
+  "sr0_daily": 0.0,
+  "distinct_rules": 1,
+  "spa_vs_zero_p": 1.0,
+  "rc_vs_zero_p": 0.6415,
+  "spa_vs_buy_hold_p": 1.0,
+  "rc_vs_buy_hold_p": 0.9305
+}

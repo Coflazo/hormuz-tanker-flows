@@ -26,12 +26,17 @@ def c(name):
 
 def table(caption, label, colspec, header, rows, notes):
     # A bare -0.05 prints with a hyphen in text mode, so plain numbers go into math mode for a real minus.
-    rows = [[f"${x}$" if re.fullmatch(r"-?[\d.]+", x) else x for x in r] for r in rows]
+    rows = [[f"${x}$" if re.fullmatch(r"[-+]?[\d.]+", x) else x for x in r] for r in rows]
     body = "\n".join("    " + " & ".join(r) + r" \\" for r in rows)
     return (f"\\begin{{table}}[H]\n  \\centering\\small\n  \\caption{{{caption}}}\\label{{{label}}}\n"
             f"  \\begin{{threeparttable}}\n  \\begin{{tabular}}{{{colspec}}}\n    \\toprule\n    {header} \\\\\n"
             f"    \\midrule\n{body}\n    \\bottomrule\n  \\end{{tabular}}\n  \\begin{{tablenotes}}\\footnotesize\n"
             f"    \\item[] {notes}\n  \\end{{tablenotes}}\n  \\end{{threeparttable}}\n\\end{{table}}\n")
+
+
+def pv(p, fmt="{:.3f}"):
+    # With 2,000 draws a bootstrap p of zero only says p < 1/2000.
+    return "$<0.001$" if p == 0 else fmt.format(p)
 
 
 def star(p):
@@ -126,9 +131,9 @@ def h2():
         return None
     a = r["a3"]
     rows = [["Registered: 2026 against 2019 to 2025", f"{r['cal_share']:.3f}", f"{r['hold_share']:.3f}",
-             f"{r['diff']:+.3f}", f"{r['p_one_sided']:.3f}"],
+             f"{r['diff']:+.3f}", pv(r['p_one_sided'])],
             ["A3: gate change from 2025 minus Malacca's", f"{r['cal_share_by_year']['2025']:.3f}",
-             f"{r['hold_share']:.3f}", f"{a['diff']:+.3f}", f"{a['p_one_sided']:.3f}"]]
+             f"{r['hold_share']:.3f}", f"{a['diff']:+.3f}", pv(a['p_one_sided'])]]
     return table("Share of SAR detections at the gate with no AIS match (H2).", "tab:h2", "lrrrr",
                  "Test & Before & 2026 & Difference & $p$ (one-sided)", rows,
                  f"Daily share of Global Fishing Watch SAR detections in the gate box that GFW could not match to an AIS "
@@ -159,9 +164,9 @@ def robustness():
         if not r:
             return ""
         if key == "registered":
-            return f"${r['hold_share'] - r['cal_share']:+.3f}$, $p = {r['p_one_sided']:.3f}$" if "hold_share" in r else ""
+            return f"${r['hold_share'] - r['cal_share']:+.3f}$, $p {pv(r['p_one_sided'], '= {:.3f}').strip('$')}$" if "hold_share" in r else ""
         a = r.get("a3") if tag == "holdout" else r.get("a3_check")
-        return f"${a['diff']:+.3f}$, $p = {a['p_one_sided']:.2f}$" if a else ""
+        return f"${a['diff']:+.3f}$, $p {pv(a['p_one_sided'], '= {:.2f}').strip('$')}$" if a else ""
 
     tests = [
         ("H1, Malacca placebo", lambda s: h1(s, "malacca")),

@@ -6,14 +6,15 @@
     \toprule
     Test & Calibration 2019 to 2025 & Holdout 2026 \\
     \midrule
-    H1, Malacca placebo & $R^2 = -0.005$, $p = 0.967$ &  \\
-    H1, Sentinel-1A only & $R^2 = 0.016$, $p = 0.002$ &  \\
-    H2, gate change minus Malacca (A3) & $-0.071$, $p = 1.00$ &  \\
-    H3, Malacca placebo & 0 of 20, min $p = 0.84$ &  \\
-    H3, no roll days & 0 of 20, min $p = 0.55$ &  \\
-    H3, Sentinel-1A only & 0 of 20, min $p = 0.69$ &  \\
+    H1, Malacca placebo & $R^2 = -0.005$, $p = 0.967$ & $R^2 = 0.000$, $p = 0.460$ \\
+    H1, Sentinel-1A only & $R^2 = 0.016$, $p = 0.002$ & $R^2 = -0.151$, $p = 0.991$ \\
+    H2, dark share against calibration &  & $+0.270$, $p <0.001$ \\
+    H2, gate change minus Malacca (A3) & $-0.071$, $p = 1.00$ & $+0.460$, $p <0.001$ \\
+    H3, Malacca placebo & 0 of 20, min $p = 0.84$ & 0 of 20, min $p = 0.28$ \\
+    H3, no roll days & 0 of 20, min $p = 0.55$ & 0 of 20, min $p = 0.85$ \\
+    H3, Sentinel-1A only & 0 of 20, min $p = 0.69$ & 0 of 20, min $p = 0.33$ \\
     H3, WTI C1 to C4 up to April 2024 & 0 of 20, min $p = 0.84$ &  \\
-    H3, block permutation & 1 of 20 below 0.05 &  \\
+    H3, block permutation & 1 of 20 below 0.05 & 0 of 20 below 0.05 \\
     H3, sup-Wald break at 5\% & 0 of 20 &  \\
     \bottomrule
   \end{tabular}

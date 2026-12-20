@@ -1,0 +1,19 @@
+{
+  "sample": [
+    "2026-01-01",
+    "2026-12-16"
+  ],
+  "spec_from": "h4_spec.json",
+  "commit": "c5fac1bc411dae967373d518553a0cf34268317d",
+  "n": 50,
+  "theta_pos": 0.053452737780035724,
+  "theta_neg": 0.21523048507428438,
+  "se_theta_pos": 0.05738947523708169,
+  "se_theta_neg": 0.18469111786366327,
+  "wald_equal_adjustment_stat": 0.5333586009158348,
+  "wald_equal_adjustment_p": 0.4651982465132227,
+  "cum_pass_through_pos": 0.6241277648476221,
+  "cum_pass_through_neg": 0.38025580880160204,
+  "wald_equal_pass_through_p": 0.3136191378600961,
+  "r2": 0.49446232632061826
+}
