@@ -1,0 +1,117 @@
+"""Figures for the paper. Each one is a function, and `python figures.py name` draws it into paper/figures."""
+import json
+import sys
+
+import matplotlib.pyplot as plt
+import numpy as np
+from matplotlib.patches import Rectangle
+from shapely.geometry import box, shape
+
+import prometheus_style as ps
+from config import AOIS, INTERIM, RAW, ROOT
+
+OUT = ROOT / "paper" / "figures"
+WIDTH = 6.38  # inches, the text width of the paper class
+LABELS = {"gate": "Gate", "fujairah": "Fujairah", "yanbu": "Yanbu", "ras_tanura": "Ras Tanura", "kharg": "Kharg",
+          "malacca": "Malacca (placebo)"}
+
+
+def land(bounds):
+    geo = json.loads((RAW / "naturalearth" / "ne_10m_land.geojson").read_text(encoding="utf-8"))
+    clip = box(*bounds)
+    parts = []
+    for f in geo["features"]:
+        g = shape(f["geometry"]).intersection(clip)
+        parts += list(getattr(g, "geoms", [g])) if not g.is_empty else []
+    return [p for p in parts if p.geom_type == "Polygon"]
+
+
+def draw_map(ax, bounds, names, offsets):
+    for p in land(bounds):
+        x, y = p.exterior.xy
+        ax.fill(x, y, color=ps.LIGHT, lw=0)
+    for k in names:
+        x0, y0, x1, y1 = AOIS[k]
+        ax.add_patch(Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False, ec=ps.RED, lw=1.2))
+        dx, dy, ha = offsets[k]
+        ax.annotate(LABELS[k], ((x0 + x1) / 2, (y0 + y1) / 2), xytext=(dx, dy), textcoords="offset points", ha=ha,
+                    fontsize=8, color=ps.INK, arrowprops=dict(arrowstyle="-", color=ps.WARM, lw=0.6))
+    ax.set_xlim(bounds[0], bounds[2])
+    ax.set_ylim(bounds[1], bounds[3])
+    ax.set_aspect(1 / np.cos(np.radians((bounds[1] + bounds[3]) / 2)))
+    ax.grid(False)
+    ax.tick_params(labelsize=7)
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}°E")
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}°N")
+    for s in ax.spines.values():
+        s.set_visible(True)
+        s.set_color(ps.GREY)
+        s.set_linewidth(0.6)
+
+
+def areas():
+    fig, (a, b) = plt.subplots(1, 2, figsize=(WIDTH, 2.9), gridspec_kw={"width_ratios": [4.2, 1]})
+    draw_map(a, (34, 20, 60, 31.5), ["yanbu", "ras_tanura", "kharg", "gate", "fujairah"],
+             {"yanbu": (18, 22, "left"), "ras_tanura": (-14, -26, "right"), "kharg": (-14, 12, "right"),
+              "gate": (-10, 22, "right"), "fujairah": (-16, -24, "right")})
+    draw_map(b, (98.5, 0.5, 103.5, 6.0), ["malacca"], {"malacca": (0, 34, "center")})
+    for ax, (x, y, s) in [(a, (52.3, 27.6, "Persian Gulf")), (a, (38.2, 21.2, "Red Sea")),
+                          (a, (58.2, 24.4, "Gulf of Oman"))]:
+        ax.text(x, y, s, fontsize=7, color=ps.WARM, style="italic", ha="center")
+    fig.tight_layout(w_pad=1.0)
+    return fig
+
+
+def pick_pair(aoi, before, after):
+    """Two scenes from the same orbit track that cover the box fully, as close as possible to the two dates."""
+    import pandas as pd
+    s = pd.read_parquet(INTERIM / "stac_index.parquet")
+    s = s[(s.collection == "sentinel-1-rtc") & (s.aoi == aoi) & (s.aoi_coverage >= 0.95)]
+    near = lambda d, df: df.iloc[(df.datetime.dt.tz_localize(None) - pd.Timestamp(d)).abs().argsort()[:1]]
+    a = near(after, s)
+    b = near(before, s[(s.relative_orbit == a.relative_orbit.iloc[0]) & (s.orbit_state == a.orbit_state.iloc[0])])
+    return b.iloc[0], a.iloc[0]
+
+
+def sar_gate(before="2025-11-15", after="2026-11-15"):
+    import pystac_client
+    import detect_s1 as ds
+    cat = pystac_client.Client.open(ds.STAC)
+    water = np.load(INTERIM / "s1" / "water_gate.npy")
+    crs, tr, shape = ds.grid("gate")
+    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 3.35))
+    for ax, row in zip(axes, pick_pair("gate", before, after)):
+        item = next(cat.search(collections=["sentinel-1-rtc"], ids=[row.id]).items())
+        dets, _ = ds.run_scene(item, "gate", water)
+        vv = ds.read_band(ds.pc.sign(item).assets["vv"].href, crs, tr, shape)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            db = 10 * np.log10(vv)
+        ax.imshow(np.where(water, db, np.nan), cmap="gray", vmin=-26, vmax=-2, interpolation="nearest")
+        ax.imshow(np.where(water, np.nan, 1.0), cmap=plt.matplotlib.colors.ListedColormap([ps.LIGHT]),
+                  interpolation="nearest")
+        ax.scatter(dets["col"], dets["row"], s=14, facecolors="none", edgecolors=ps.EVENT, linewidths=0.9)
+        ax.set_title(f"{row.datetime:%d %b %Y}, {len(dets)} CFAR detections", fontsize=8.5, color=ps.INK)
+        ax.set_xticks([]); ax.set_yticks([]); ax.grid(False)
+        x1 = shape[1] - 40  # a 10 km bar is 500 pixels at 20 m
+        ax.plot([x1 - 500, x1], [40, 40], color="white", lw=2.2, solid_capstyle="butt")
+        ax.text(x1 - 250, 75, "10 km", color="white", fontsize=7, ha="center", va="top")
+        for s in ax.spines.values():
+            s.set_visible(True); s.set_color(ps.GREY); s.set_linewidth(0.6)
+        print(row.id, len(dets))
+    fig.tight_layout(w_pad=0.8)
+    return fig
+
+
+def main():
+    ps.use(ROOT / "paper" / "fonts")
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name in sys.argv[1:] or ["areas"]:
+        fig = globals()[name]()
+        fig.savefig(OUT / f"{name}.pdf")
+        fig.savefig(OUT / f"{name}.png", dpi=200)
+        print(OUT / f"{name}.pdf")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -28,3 +28,4 @@ eia_wti_c3.xls,https://www.eia.gov/dnav/pet/hist_xls/RCLC3d.xls (curl),496640,f4
 eia_wti_c4.xls,https://www.eia.gov/dnav/pet/hist_xls/RCLC4d.xls (curl),466944,73d8ad4ffa917e7feacc15cf617a73e009f47c22eb39c45091daa1e21108bce6,2026-12-20T02:49:42+00:00
 eia_us_crude_stocks_weekly.xls,https://www.eia.gov/dnav/pet/hist_xls/WCESTUS1w.xls (curl),130560,367653e2962d0ad715fd3c1ac14a710ec5c004b5aea2674a4b654cf5cea8bddd,2026-12-20T02:49:42+00:00
 ecb_fx_hist.zip,https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist.zip (curl),645404,7145e0d05166f7b4099d2aaddffa6d9cddefce8be6b3ceec7a3d6e46ebb6f4a7,2026-12-20T02:49:42+00:00
+naturalearth/ne_10m_land.geojson,https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_10m_land.geojson,10157965,1ac90796408bc6ad6911d69448485d3c4dbf2190370080368a09976e1c9f7416,2026-12-20T03:39:45+00:00
