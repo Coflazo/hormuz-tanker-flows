@@ -106,6 +106,39 @@ def sar_gate(before="2025-11-15", after="2026-11-15"):
     return fig
 
 
+def lanes(folder=INTERIM / "s1"):
+    import flow_index as fi
+    from matplotlib.colors import LinearSegmentedColormap, LogNorm
+    scenes, det = fi.load(folder)
+    scenes = scenes[scenes.datetime < pd.Timestamp(CALIBRATION[1], tz="UTC") + pd.Timedelta(days=1)]
+    det = det[det.scene_id.isin(scenes.scene_id)]
+    cmap = LinearSegmentedColormap.from_list("pc", [ps.ROSE, ps.RED, ps.WINE])
+    norm = LogNorm(vmin=0.005, vmax=1, clip=True)  # one scale for every box, or the colour bar would only fit one
+    fig, axes = plt.subplots(2, 3, figsize=(WIDTH, 4.6))
+    for ax, aoi in zip(axes.flat, AOIS):
+        x0, y0, x1, y1 = AOIS[aoi]
+        for poly in land((x0, y0, x1, y1)):
+            ax.fill(*poly.exterior.xy, color=ps.LIGHT, lw=0)
+        d, _ = fi.clean(scenes, det, aoi) if (det.aoi == aoi).any() else (det.iloc[:0], 0)
+        if len(d):
+            # Hits per scene that saw the cell, so a box imaged twice as often does not look twice as busy.
+            n = int((scenes.aoi == aoi).sum())
+            ax.hexbin(d.lon, d.lat, gridsize=45, extent=(x0, x1, y0, y1), cmap=cmap, mincnt=1, linewidths=0,
+                          norm=norm, C=np.full(len(d), 1 / n), reduce_C_function=np.sum)
+        ax.set_title(f"{LABELS[aoi]}, {int((scenes.aoi == aoi).sum())} scenes", fontsize=8)
+        ax.set_xlim(x0, x1)
+        ax.set_ylim(y0, y1)
+        ax.set_aspect(1 / np.cos(np.radians((y0 + y1) / 2)))
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.grid(False)
+        for s in ax.spines.values():
+            s.set_visible(True)
+            s.set_color(ps.LIGHT)
+    fig.colorbar(plt.cm.ScalarMappable(norm, cmap), ax=axes, shrink=0.7, label="Detections per scene in each cell")
+    return fig
+
+
 def panel():
     return pd.read_parquet(INTERIM / "panel_daily.parquet").loc[START:END]
 
