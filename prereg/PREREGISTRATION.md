@@ -43,4 +43,4 @@ Schwartz-Smith factor loadings, the Markov-switching regime model, quantile loca
 H3 fails if no test survives Romano-Wolf in the holdout. That outcome is written up as the main finding, not buried.
 
 ## Amendment log
-(empty)
+**A1.** We wrote this on 20 Dec 2026, when no outcome data had been opened yet, because EIA's NYMEX futures files stop on 5 Apr 2024. Nothing free we could find has WTI C2 to C4 after that. So the term structure outcome becomes the change in Dated Brent (EIA) minus the front Brent future, and the WTI C1-C2 control becomes the level of that same spread. The family stays at 5 outcomes by 4 horizons, 20 tests. Front futures come from continuous Yahoo series, so on the first day after each contract expires the futures return is replaced by the Dated Brent return that day and spread changes are set to missing. A robustness run drops those days. Up to 5 Apr 2024 we still have the EIA WTI curve, so we use it to check the calibration results.
