@@ -43,8 +43,9 @@ def report(tok, aoi, start, end, matched):
     q = urllib.parse.urlencode({"datasets[0]": DATASET, "date-range": f"{start},{end}", "format": "JSON",
                                 "temporal-resolution": "DAILY", "spatial-aggregation": "true",
                                 "filters[0]": f"matched='{matched}'"})
-    req = urllib.request.Request(f"{API}?{q}", data=json.dumps({"geojson": json.dumps(geo)}).encode(), method="POST",
-                                 headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"})
+    req = urllib.request.Request(f"{API}?{q}", data=json.dumps({"geojson": geo}).encode(), method="POST",
+                                 headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json",
+                                          "User-Agent": "hormuz-tanker-flows/1.0"})  # Cloudflare blocks urllib's own
     for wait in (0, 30, 60, 120, 240):
         time.sleep(wait)
         try:
