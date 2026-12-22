@@ -1,7 +1,8 @@
-"""Build references.bib only from sources that resolve, so no reference in the paper is made up.
+"""Look every reference up in Crossref, OpenAlex or arXiv, so no reference in the paper is made up.
 
 Reads paper/refs_candidates.tsv, checks each entry against doi.org, OpenAlex or arXiv,
-and writes paper/references.bib, paper/refs_check.csv and an abstract list for reading.
+and writes paper/refs_raw.bib, paper/refs_check.csv and an abstract list for reading.
+paper/references.bib is the APA version of those records, corrected by hand, so this script never overwrites it.
 Stdlib only on purpose: it has to run before the project venv exists.
 """
 import csv
@@ -129,10 +130,10 @@ def main():
         w.writerows(report)
     errors = [r for r in report if r["status"].startswith("error")]
     if errors:
-        # Probably the wifi died. Keep the old references.bib rather than drop real papers from it.
-        print("\n%d lookups failed, references.bib left untouched; see refs_check.csv" % len(errors))
+        # Probably the wifi died. Keep the old refs_raw.bib rather than drop real papers from it.
+        print("\n%d lookups failed, refs_raw.bib left untouched; see refs_check.csv" % len(errors))
         return 1
-    (ROOT / "paper/references.bib").write_text("\n\n".join(bibs) + "\n", encoding="utf-8")
+    (ROOT / "paper/refs_raw.bib").write_text("\n\n".join(bibs) + "\n", encoding="utf-8")
     out = ROOT.parents[1] / "Research" / "Hormuz Tanker Flows" / "Reading List.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     lines = ["# Reading list, Hormuz tanker flows\n", "Abstracts pulled from OpenAlex and arXiv. Read before citing.\n"]

@@ -55,34 +55,24 @@ rauch1965,ok,1.0,Maximum likelihood estimates of linear dynamic systems,10.2514/
 gordon1993,ok,1.0,Novel approach to nonlinear/non-Gaussian Bayesian state estimation,10.1049/ip-f-2.1993.0015
 durbin2012,ok,0.945,Time Series Analysis by State Space Methods: Second Edition,10.1093/acprof:oso/9780199641178.001.0001
 harvey1990,ok,1.0,"Forecasting, Structural Time Series Models and the Kalman Filter",10.1017/CBO9781107049994
-rabiner1989,ok,1.0,A tutorial on hidden Markov models and selected applications in speech recognition,10.1109/5.18626
 bai1998,ok,1.0,Estimating and Testing Linear Models with Multiple Structural Changes,10.2307/2998540
 andrews1993,ok,1.0,Tests for Parameter Instability and Structural Change With Unknown Change Point,10.2307/2951764
-abadie2010,ok,0.956,Synthetic Control Methods for Comparative Case Studies: Estimating the Effect of California’s Tobacco Control Program,10.1198/jasa.2009.ap08746
 koenker1978,ok,1.0,Regression Quantiles,10.2307/1913643
-engle1982,ok,1.0,Autoregressive Conditional Heteroscedasticity with Estimates of the Variance of United Kingdom Inflation,10.2307/1912773
-bollerslev1986,ok,1.0,Generalized autoregressive conditional heteroskedasticity,10.1016/0304-4076(86)90063-1
-merton1976,ok,1.0,Option pricing when underlying stock returns are discontinuous,10.1016/0304-405X(76)90022-2
-hawkes1971,ok,1.0,Spectra of Some Self-Exciting and Mutually Exciting Point Processes,10.1093/biomet/58.1.83
 paolo2024,ok,1.0,Satellite mapping reveals extensive industrial activity at sea,10.1038/s41586-023-06825-8
 paolo2022,ok,1.0,xView3-SAR: Detecting Dark Fishing Activity Using Synthetic Aperture Radar Imagery,2206.00897
 beukema2023,ok,0.957,"Satellite Imagery and AI: A New Era in Ocean Conservation, from Research to Deployment and Impact (Version. 2.0)",2312.03207
 ren2017,ok,1.0,Faster R-CNN: Towards Real-Time Object Detection with Region Proposal Networks,10.1109/TPAMI.2016.2577031
 he2016,ok,1.0,Deep Residual Learning for Image Recognition,10.1109/CVPR.2016.90
-lin2017,ok,1.0,Feature Pyramid Networks for Object Detection,10.1109/CVPR.2017.106
-redmon2016,ok,1.0,"You Only Look Once: Unified, Real-Time Object Detection",10.1109/CVPR.2016.91
 eldarymli2013,ok,1.0,Target detection in synthetic aperture radar imagery: a state-of-the-art survey,10.1117/1.JRS.7.071598
 ward1981,ok,1.0,Compound representation of high resolution sea clutter,10.1049/el:19810394
 frery1997,ok,1.0,A model for extremely heterogeneous clutter,10.1109/36.581981
 torres2012,ok,1.0,GMES Sentinel-1 mission,10.1016/j.rse.2011.05.028
-drusch2012,ok,1.0,Sentinel-2: ESA's Optical High-Resolution Mission for GMES Operational Services,10.1016/j.rse.2011.11.026
 mukherjee2021,ok,1.0,Eye in the sky: Private satellites and government macro data,10.1016/j.jfineco.2021.03.002
 katona2024,ok,0.921,On the Capital Market Consequences of Big Data: Evidence from Outer Space,10.1017/s0022109023001448
 zhu2019,ok,1.0,Big Data as a Governance Mechanism,10.1093/rfs/hhy081
 donaldson2016,ok,1.0,The View from Above: Applications of Satellite Data in Economics,10.1257/jep.30.4.171
 henderson2012,ok,1.0,Measuring Economic Growth from Outer Space,10.1257/aer.102.2.994
 jean2016,ok,1.0,Combining satellite imagery and machine learning to predict poverty,10.1126/science.aaf7894
-elvidge2016,ok,1.0,Methods for Global Survey of Natural Gas Flaring from Visible Infrared Imaging Radiometer Suite Data,10.3390/en9010014
 adland2017,ok,1.0,Are AIS-based trade volume estimates reliable? The case of crude oil exports,10.1080/03088839.2017.1309470
 brancaccio2020,ok,1.0,"Geography, Transportation, and Endogenous Trade Costs",10.3982/ECTA15455
 kalouptsidi2014,ok,1.0,Time to Build and Fluctuations in Bulk Shipping,10.1257/aer.104.2.564
@@ -94,14 +84,8 @@ stopford2009,ok,1.0,Maritime Economics,10.4324/9780203442661
 borenstein1997,ok,1.0,Do Gasoline Prices Respond Asymmetrically to Crude Oil Price Changes?,10.1162/003355397555118
 bacon1991,ok,1.0,Rockets and feathers: the asymmetric speed of adjustment of UK retail gasoline prices to cost changes,10.1016/0140-9883(91)90022-r
 kilian2010,ok,0.944,Explaining Fluctuations in Gasoline Prices: A Joint Model of the Global Crude Oil Market and the U.S. Retail Gasoline Market,10.5547/ISSN0195-6574-EJ-Vol31-No2-4
-kelly1956,ok,1.0,A New Interpretation of Information Rate,10.1002/j.1538-7305.1956.tb03809.x
-almgren2001,ok,1.0,Optimal execution of portfolio transactions,10.21314/JOR.2001.041
 moody2001,ok,1.0,Learning to trade via direct reinforcement,10.1109/72.935097
-schulman2017,ok,1.0,Proximal Policy Optimization Algorithms,1707.06347
 friedman2001,ok,1.0,Greedy function approximation: A gradient boosting machine.,10.1214/aos/1013203451
-breiman2001,ok,1.0,Random Forests,10.1023/A:1010933404324
-tibshirani1996,ok,1.0,Regression Shrinkage and Selection Via the Lasso,10.1111/j.2517-6161.1996.tb02080.x
-chen2016,ok,1.0,XGBoost: A Scalable Tree Boosting System,10.1145/2939672.2939785
 vovk2005,ok,1.0,Algorithmic Learning in a Random World,10.1007/b106715
 angelopoulos2023,ok,1.0,Conformal Prediction: A Gentle Introduction,10.1561/2200000101
 harris2020,ok,1.0,Array programming with NumPy,10.1038/s41586-020-2649-2
@@ -110,4 +94,5 @@ seabold2010,ok,1.0,Statsmodels: Econometric and Statistical Modeling with Python
 mckinney2010,ok,1.0,Data Structures for Statistical Computing in Python,10.25080/Majora-92bf1922-00a
 hunter2007,ok,1.0,Matplotlib: A 2D Graphics Environment,10.1109/MCSE.2007.55
 paszke2019,ok,1.0,"PyTorch: An Imperative Style, High-Performance Deep Learning Library",1912.01703
-pedregosa2011,ok,1.0,Scikit-learn: Machine Learning in Python,
+fama1970,ok,1.0,Efficient Capital Markets: A Review of Theory and Empirical Work,10.2307/2325486
+muth1960,ok,1.0,Optimal Properties of Exponentially Weighted Forecasts,10.1080/01621459.1960.10482064

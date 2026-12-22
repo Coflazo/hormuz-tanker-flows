@@ -88,7 +88,7 @@ def h3():
                  "with $h+5$ lags. RW $p$ is the Romano-Wolf stepdown over all 20 tests with 2,000 stationary bootstrap "
                  "draws, one-sided against $\\beta_h<0$ for the first four outcomes and two-sided for tankers. "
                  "LA $p$ is the same test with White errors after adding 5 lags of the surprise and every control "
-                 "(Montiel Olea and Plagborg-M{\\o}ller). $^{*}$ survives at 5\\% family-wise.",
+                 "(Montiel Olea \\& Plagborg-M{\\o}ller, 2021). $^{*}$ survives at 5\\% family-wise.",
                  size="\\footnotesize\\setlength{\\tabcolsep}{4.5pt}")
 
 

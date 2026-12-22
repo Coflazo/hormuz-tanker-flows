@@ -27,3 +27,4 @@ paper/preview/
 paper/build.log
 paper/*.pdf
 paper/*.spl
+paper/refs_raw.bib

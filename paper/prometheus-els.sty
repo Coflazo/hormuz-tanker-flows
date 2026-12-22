@@ -19,10 +19,11 @@
 \RequirePackage{listings}
 \RequirePackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
-\RequirePackage[style=authoryear,maxcitenames=2,maxbibnames=10,uniquename=false,uniquelist=false,backend=biber,
-  doi=true,url=false]{biblatex}
+\RequirePackage[style=apa,sortcites=true,backend=biber]{biblatex}
+% Ragged right, and links that may break anywhere, so a long DOI does not stretch its line.
+\appto\bibsetup{\raggedright}
+\setcounter{biburlnumpenalty}{9000}\setcounter{biburllcpenalty}{9000}\setcounter{biburlucpenalty}{9000}
 \RequirePackage{hyperref}
-\AtEveryBibitem{\clearfield{issn}\clearfield{isbn}\ifentrytype{online}{}{\clearfield{month}}}
 
 % Palette, from prometheuscapital.nl and the desk deck
 \definecolor{pcred}{HTML}{70001E}

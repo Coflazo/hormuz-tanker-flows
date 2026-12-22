@@ -3,7 +3,6 @@
 \documentclass[1p,authoryear,nonatbib]{elsarticle}
 \usepackage{prometheus-els}
 \addbibresource{references.bib}
-\addbibresource{refs_manual.bib}
 \myfooter[L]{Prometheus Capital, Commodities Desk \textbar\ Monthly paper, 18 December 2026}
 
 \newcommand{\slot}[2]{\IfFileExists{#1}{#2}{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\centering\small\color{pcwarm}
@@ -22,12 +21,11 @@
 Does free satellite radar over the Strait of Hormuz tell an oil desk anything the market does not already know? We
 count large ships in every Sentinel-1 image of six boxes since 2017 with a constant false alarm rate detector written
 in C++, turn the counts into a daily flow index with a local level model, and test five hypotheses that we registered
-before opening 2026, the year of the war and the closure, as a holdout. The radar sees the traffic and sees past AIS. Its count followed PortWatch transits in calibration, and the share of Global Fishing Watch radar detections at the
+before opening 2026, the year of the war and the closure, as a holdout. The radar appears to see the traffic, and some of what AIS misses. Its count followed PortWatch transits in calibration, and the share of Global Fishing Watch radar detections at the
 gate with no AIS match rose from 0.335 before the war to 0.605 in 2026 ($p < 0.001$), with no such rise at Malacca.
-Prices did not follow the count. In the holdout not one of the 20 local projections of Brent, the Dated Brent
+We find no evidence that prices followed the count. In the holdout not one of the 20 local projections of Brent, the Dated Brent
 spread, OVX, the petrol crack and tanker equities survives the Romano-Wolf correction. The nowcast of transits also
-loses to its benchmark, and the trading rule we registered has a Sharpe ratio of $-0.35$. In a closure that everyone can see, the
-satellite pass arrives after the news.
+loses to its benchmark, and the trading rule we registered has a Sharpe ratio of $-0.35$. Our reading is that in a closure everyone can see, the satellite pass tends to arrive after the news, although one year in one regime cannot settle that.
 \end{abstract}
 
 \begin{keyword}
@@ -38,36 +36,188 @@ Strait of Hormuz \sep Sentinel-1 \sep synthetic aperture radar \sep oil prices \
 
 \begin{keypoints}
   \item{} The radar count at the gate halved when the war began while AIS transits fell by 96\%, and the unmatched
-  share of radar detections went from 0.335 to 0.605, so most of what still moved was dark.
+  share of radar detections went from 0.335 to 0.605, which suggests that much of what still moved had gone dark.
   \item{} No registered price test survives in 2026, with 0 of 20 local projections passing, a negative out-of-sample $R^2$ for the
   nowcast and a Sharpe ratio of $-0.35$ for the trading rule.
-  \item{} Our filter, fitted on years of steady traffic, needed months to learn the closure, and by then its surprise only
-  repeated what Brent had taken in during the first days of March.
+  \item{} Our filter, fitted on years of steady traffic, seems to have needed months to learn the closure, and by then its surprise may only have repeated what Brent had taken in during the first days of March.
 \end{keypoints}
 
 \section{Thesis and summary}
 We went in with the idea that radar could see the tankers in the strait before prices did, because Sentinel-1
-images the gate every few days whatever the weather and whether or not a ship broadcasts its position. Half of that
-held. The radar count followed PortWatch transits in calibration and added to a nowcast of them, and in 2026 it kept
+images the gate every few days whatever the weather and whether or not a ship broadcasts its position. Half of that seems to have held. The radar count followed PortWatch transits in calibration and added to a nowcast of them, and in 2026 it kept
 seeing ships after AIS had all but gone quiet. The count at the gate fell from 8.8 detections per imaged day over 2019
-to 2025 to 4.1 from March to December, while PortWatch transits fell from 50.2 a day to 2.15. The
-gap is dark traffic, since the share of radar detections with no AIS match rose from a third to three fifths (H2).
+to 2025 to 4.1 from March to December, while PortWatch transits fell from 50.2 a day to 2.15. Dark traffic probably explains part of the gap, since the share of radar detections with no AIS match rose from a third to three fifths (H2).
 
-On prices it failed. Once we opened the holdout, none of the 20 registered price tests survived (H3), last week's
-PortWatch mean beat the nowcast (H1) and the trading rule lost money while buy and hold made money (H5). Our reading
-is that the radar was right but late. Everyone knew about the closure within days and Brent had priced it by the end
-of March, and our filter, fitted on seven years of steady traffic, kept reporting the same bad news for months after
+On prices we found nothing we could use. Once we opened the holdout, none of the 20 registered price tests survived (H3), last week's
+PortWatch mean beat the nowcast (H1) and the trading rule lost money while buy and hold made money (H5). Our reading is that the radar was broadly right but late. The closure was public within days and Brent appears to have priced most of it by the end of March, and our filter, fitted on seven years of steady traffic, kept reporting the same bad news for months after
 that.
 
-So for the desk the radar is a way to check the flow numbers others publish and to count the ships that public
-tracking misses. It is not a price signal in a crisis that is on every front page, though a reopening could change
-that, and Section~\ref{sec:outlook} says what we would need to catch one.
+So for the desk the radar looks most useful as a way to check the flow numbers others publish and to count the ships that public
+tracking misses. We would not treat it as a price signal in a crisis that is on every front page, though a reopening could change that, and Section~\ref{sec:outlook} says what we would need to catch one.
+
+\section{Literature review}
+\label{sec:lit}
+\subsection{Oil supply shocks and the oil price}
+Economists still disagree on how far a loss of supply moves the oil price. All but one of the US recessions between the Second World War and the early 1980s followed a sharp rise in the price of crude \parencite{hamilton1983}, and the price shocks before
+2007 have mostly been traced to physical disruptions of supply \parencite{hamilton2009}. Models that pull supply and
+demand shocks apart gave demand a larger part in the surge of the 2000s \parencite{kilian2009,kilian2014}, while a
+later study that puts its doubts about identification into the model finds that supply disruptions mattered more than
+earlier estimates implied \parencite{baumeister2019}. Asset prices can also be used to separate the two kinds of shock
+\parencite{ready2018}. Expectations seem to matter as much as barrels, since bad news about OPEC supply raises the oil
+price at once and production falls only gradually after it \parencite{kanzig2021}. Broader geopolitical risk can be
+measured from newspaper text, and we use that index as a control \parencite{caldara2022}.
+
+On speculation the studies disagree. One survey finds little support for the view that it drove the price up between
+2003 and 2008 \parencite{fattouh2013}, and inventory data offer a way to size its share \parencite{kilian2014lee},
+but investor flows did appear to move futures prices in another study \parencite{singleton2014}. On forecasting there is a whole handbook chapter \parencite{alquist2013}, and one real-time study did beat the no-change forecast up to a year ahead \parencite{baumeister2012}, although forty years of data suggest that the oil price can still surprise us \parencite{baumeister2016}.
+At the pump the question is one of speed, and several studies find that petrol follows crude up faster than down
+\parencite{bacon1991,borenstein1997}, although the response may depend on what moved crude in the first place
+\parencite{kilian2010}.
+
+The study closest to ours uses PortWatch history and finds that commodity prices, and energy prices most of all, tend
+to rise after a negative shock to traffic through Hormuz \parencite{bis2026}. We read that as evidence that the flow
+matters. It leaves open whether a trader who counts the ships from space would learn of a shock early enough to use it.
+
+\subsection{Storage, futures curves and risk premia}
+The theory of storage links the futures curve to stocks. Holding inventory has a value of its own, the convenience
+yield, and that value can keep nearby prices above later ones when stocks run low
+\parencite{kaldor1939,working1949,brennan1958}. The data broadly agree with it \parencite{fama1987}, and the
+convenience yield appears to rise faster as inventories shrink \parencite{gorton2013}. The spot market and the market for storage settle together \parencite{pindyck2001}. Pricing models made the convenience
+yield a random factor next to the spot price \parencite{gibson1990,schwartz1997}, or split the price into a part that
+fades and a part that lasts \parencite{schwartz2000}.
+
+A second line of work asks who is paid for holding futures. Returns seem to depend on the net positions of hedgers in
+some markets \parencite{bessembinder1992} and on how much risk speculators can carry \parencite{acharya2013}, and the
+premium in crude has changed over time \parencite{hamilton2014wu}. Open interest may carry information that prices do
+not \parencite{hong2012}. Sorting on the basis, on past returns or on carry has paid in several samples
+\parencite{erb2006,szymanowska2014,moskowitz2012,koijen2018}. We take a warning from this work, since what we call news about Hormuz could be one of these premia in disguise.
+
+\subsection{Satellites and ship tracking in economics}
+Economists first used satellites where the official numbers were missing or poor
+\parencite{donaldson2016}. Night lights help to measure growth where national accounts are weak
+\parencite{henderson2012}, and daytime images can predict local consumption in parts of Africa \parencite{jean2016}.
+In financial markets the evidence is more mixed than the sales pitch suggests. Prices of covered firms became more
+informative once such data were sold \parencite{zhu2019}, but the gains seem to go to the investors who can pay for
+the data \parencite{katona2024}. The case nearest to a commodity desk uses cloud cover, which blinds optical
+satellites, and suggests that some satellite estimates now take the surprise out of official announcements
+\parencite{mukherjee2021}.
+
+Others work with the position reports of ships, which have been turned into real-time estimates of trade
+\parencite{cerdeiro2020,arslanalp2021}, and they showed the port-level losses of the first pandemic months
+\parencite{verschuur2021}. For seaborne crude they match official exports well in total but less well by country and
+period \parencite{adland2017}. Ships also respond to prices. Freight rates
+and fleets respond to each other slowly, partly because ships take years to build \parencite{kalouptsidi2014},
+shipping costs are set together with trade \parencite{brancaccio2020}, and tanker shocks have lasting effects on
+exports from the Arabian Gulf \parencite{kilian2024tanker}. Shipping also has its own cycles of freight rates and fleet size \parencite{stopford2009}, so we do not assume that every fall in transits means lost supply.
+
+\subsection{Finding ships by radar}
+Most of the older radar work deals with clutter, the echo of the sea itself, which is more uneven than simple noise models allow \parencite{ward1981}, and richer distributions were proposed for very uneven scenes
+\parencite{frery1997}. Constant false alarm rate detectors, ours included, answer this by comparing each pixel with its own surroundings, and there are many versions of them \parencite{eldarymli2013}. Our second detector learned from labelled images instead. It follows the Faster R-CNN design \parencite{ren2017}, with a residual network to read off ship
+length \parencite{he2016}, and was trained on a public set of radar scenes made for finding dark vessels
+\parencite{paolo2022}. The Allen Institute for AI runs detectors of this kind in near real time to help protect the oceans \parencite{beukema2023}. At a global
+scale, radar matched to AIS suggests that 21 to 30\% of transport and energy vessel activity is missing from public
+tracking \parencite{paolo2024}. We know of no study that carries such counts through to oil prices during a closure,
+though we may have missed one.
+
+\subsection{Testing without fooling ourselves}
+Vector autoregressions became the usual way to trace a shock through an economy \parencite{sims1980,ramey2016}, and
+local projections do the same with one regression per horizon \parencite{jorda2005}. With enough lags the two estimate
+the same responses \parencite{plagborg2021}, and adding lags also makes inference simpler
+\parencite{montielolea2021}. Neither turns a correlation into a cause without an outside source of variation
+\parencite{stock2018}, and that one series helps to forecast another shows only predictive content
+\parencite{granger1969}.
+
+Predictive regressions have a poor record out of sample \parencite{welch2008}, although mild restrictions can rescue
+some of them \parencite{campbell2008}. Persistent predictors bias the estimates in small samples
+\parencite{stambaugh1999}. Forecasts can be compared through their losses \parencite{diebold1995}, with an adjustment
+when one model contains the other \parencite{clark2007}. Relationships also break, and there are tests for one unknown
+break \parencite{andrews1993} and for several \parencite{bai1998}. The larger danger is trying many things and
+reporting the best. The reality check allows for the whole search \parencite{white2000}, and later versions gave it more power \parencite{hansen2005,romano2005}. In finance the usual hurdle is probably too low for the number of
+factors tried \parencite{harvey2016}, and backtests need the same care
+\parencite{bailey2014,lopezdeprado2018}.
+
+\subsection{What is still open}
+Taken together, these studies suggest that supply news moves oil, that the curve should show scarcity first, and that
+radar can see ships AIS misses. What we could not find is a test that joins the three with rules fixed in advance. We
+try to fill part of that gap, for one strait and one closure, and we would expect others to improve on it.
+
+\section{Theory and conceptual framework}
+\label{sec:theory}
+\subsection{Why a closed strait should move prices}
+Our starting point is the theory of storage \parencite{working1949,brennan1958}. If fewer tankers leave the Gulf,
+refiners elsewhere draw down stocks, the convenience yield of a barrel in hand rises, and prompt oil should gain on
+later oil. On this view a drop in traffic should raise Brent and widen Dated minus front. It should also raise the
+petrol crack if refiners bid for scarce feedstock, and OVX if traders become less sure of supply. For tanker equities theory
+gives no clear sign, because a closure removes cargoes but can also lengthen voyages and tie up ships. The size of each response
+depends on spare stocks and on bypass routes, so a small effect would not contradict the theory.
+
+\subsection{When a count becomes news}
+A price should respond only to what traders did not already know. In an efficient market public information is in the
+price \parencite{fama1970}, but prices cannot reflect everything if gathering information costs money, or nobody would
+gather it \parencite{grossman1980}. A free satellite count sits between the two. It could earn a return if few people
+process the images, and it should earn nothing if other sources carry the same news sooner. The second case seems more
+likely in a closure on every front page, and the first in a slow change that ships try to conceal. Theory alone does
+not tell us which one 2026 was.
+
+\subsection{How fast a filter can learn}
+One image is a noisy reading of traffic, so the question is how much to trust it. If traffic drifts as a random walk, we cannot do better than an exponentially weighted average of the past readings \parencite{muth1960}, and the Kalman filter works that average out one image at a time \parencite{kalman1960}. With drift variance $q$ a day, image noise $h$ and $g$ days
+between images, the weight on a new image settles near
+\begin{equation}
+  K \approx \sqrt{g\,q/h}
+\end{equation}
+when $q$ is small next to $h$. The estimates in Section~\ref{sec:method} and an image every two days give a weight of
+about 0.01. After a sudden drop the filter would then need about 67 images, or more than four months, to close half
+the gap. So the theory warns that a filter fitted on calm years may report a closure long after it has become old news.
+
+\subsection{The framework}
+Figure~\ref{fig:framework} puts these ideas together. A closure cuts the true traffic, which nobody observes directly.
+AIS and radar each give a partial view of it, and the gap between them says something about dark ships. The radar
+count passes through the filter and becomes the flow surprise, which may or may not reach prices. The dashed path is the
+rival explanation, in which public news moves prices before the image arrives.
+
+\begin{figure}[tbp]
+  \centering
+  \resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw=pcred,line width=0.6pt,rounded corners=2pt,fill=pcpaper,align=center,font=\sffamily\footnotesize,
+    inner sep=4pt,minimum height=11mm,text width=23mm},
+  obs/.style={box,draw=pcwarm,fill=white},
+  arr/.style={-{Stealth[length=2.2mm]},line width=0.6pt,color=pcwarm},
+  lab/.style={font=\sffamily\footnotesize\bfseries,text=pcred,inner sep=2pt}]
+  \node[box] (war) at (0,0) {Closure of\\the strait};
+  \node[box] (tra) at (3.5,0) {True tanker\\traffic,\\unobserved};
+  \node[obs] (rad) at (7,0) {Radar count};
+  \node[box] (sur) at (10.5,0) {Flow surprise from the filter};
+  \node[obs] (pri) at (14.4,0) {Brent, curve, OVX, crack, tanker equities};
+  \node[obs] (ais) at (7,-2.3) {AIS transits\\(PortWatch)};
+  \node[box] (tradr) at (10.5,-2.3) {Trading rule\\after costs};
+  \node[obs] (pump) at (14.4,-2.3) {Dutch petrol\\at the pump};
+  \node[obs] (news) at (7,2) {Public news and official flow data};
+  \draw[arr] (war)--(tra); \draw[arr] (tra)--(rad); \draw[arr] (rad)--(sur);
+  \draw[arr] (sur)--node[lab,above]{H3}(pri);
+  \draw[arr] (tra.south)|-(ais.west);
+  \draw[arr,{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}] (rad)--node[lab,right]{H1, H2}(ais);
+  \draw[arr] (sur)--node[lab,right]{H5}(tradr);
+  \draw[arr] (pri)--node[lab,right]{H4}(pump);
+  \draw[arr,dashed] (war.north)|-(news.west);
+  \draw[arr,dashed] (news.east)-|(pri.north);
+\end{tikzpicture}}
+  \caption{Conceptual framework. Solid arrows are the links we test or assume, labelled with the hypothesis that tests
+    them. The dashed path is the rival explanation.}
+  \label{fig:framework}
+\end{figure}
+
+Each hypothesis tests one link. H1 asks whether the radar count tracks and helps to forecast AIS transits. H2 asks
+whether the share of ships without an AIS track rose in the war. H3 asks whether the flow surprise moves the five
+market outcomes with the signs that storage theory gives. H4 follows Brent to the Dutch pump, and H5 asks whether the
+link in H3, if there is one, survives trading costs. We fixed the hypotheses, signs and tests before opening the
+holdout. This section was written afterwards to explain them, so it should not be read as a prediction.
 
 \section{Market fundamentals}
 \label{sec:market}
 Table~\ref{tab:shock} sets out the size of the shock, from the International Energy Agency (IEA) and from our own data. In the IEA's figures the flow
 through the strait fell, after the war began on 28 February 2026, to about a seventh of its old 20 million barrels a
-day (mb/d) over the spring, and by August it was still below half \parencite{iea2026june,iea2026sep}. On 11 March the
+day (mb/d) over the spring, and by August it was still below half \parencite{iea2026sep,iea2026june}. On 11 March the
 IEA's member countries agreed the largest stock release in its history. Saudi Arabia and the United Arab Emirates sent
 crude around the strait by pipeline, to Yanbu on the Red Sea and to Fujairah on the Gulf of Oman, until attacks on both
 routes in late summer cut what they could ship.
@@ -75,9 +225,7 @@ routes in late summer cut what they could ship.
 In PortWatch, the IMF's count of ships through each chokepoint, the tankers all but vanish from Hormuz in March
 \parencite{cerdeiro2020,arslanalp2021}. PortWatch is built from the position reports ships send over the automatic
 identification system (AIS), so a ship that switches its transponder off drops out of it, and \textcite{paolo2024}
-put the share of transport and energy vessel activity that public tracking misses at 21 to 30\%. On a radar image the
-hull is there either way (Figure~\ref{fig:flow}). Brent moved with the
-flows. It gained 63\% in March, gave all of it back by early July, when a few more tankers were getting through, rose
+put the share of transport and energy vessel activity that public tracking misses at 21 to 30\%. On a radar image the hull should show up either way (Figure~\ref{fig:flow}). Brent moved broadly with the flows. It gained 63\% in March, gave all of it back by early July, when a few more tankers were getting through, rose
 again once the bypass routes came under attack and closed the year 19\% above its level the day before the war.
 
 \begin{table}[tbp]
@@ -97,15 +245,14 @@ again once the bypass routes came under attack and closed the year 19\% above it
     Front-month Brent (\$/bbl) & 72.48 on 27 February & 118.35 on 31 March, 71.57 on 1 July, 86.18 on 16 December \\
     \bottomrule
   \end{tabularx}
-  \source{\textcite{iea2026june,iea2026sep} for the first six rows. Own calculations from IMF PortWatch and Yahoo
+  \source{\textcite{iea2026sep} and \textcite{iea2026june} for the first six rows. Own calculations from IMF PortWatch and Yahoo
   Finance for the last two.}
 \end{table}
 
 We watch six boxes and not only the strait, since the bypass routes carried so much of the oil
 (Figure~\ref{fig:areas}). The gate box covers the traffic separation scheme in the narrows, Fujairah and Yanbu cover
 the two bypass outlets, and Ras Tanura and Kharg cover the terminals where Saudi and Iranian crude is loaded inside
-the Gulf. Malacca, far down the route to Asia, is our placebo, because the ships there should tell prices nothing
-about Hormuz.
+the Gulf. Malacca, far down the route to Asia, is our placebo, because we would expect the ships there to say little about Hormuz.
 
 \begin{figure}[tbp]
   \centering
@@ -272,10 +419,9 @@ The test asks whether the radar term lowers the squared forecast error, measured
 and tested one-sided with the adjusted mean squared error test of \textcite{clark2007}.
 
 The radar term helped in calibration, where the out-of-sample $R^2$ was 0.009 with a one-sided Clark-West $p$ of
-0.013 (Table~\ref{tab:h1}), and hurt in the holdout, where it was $-0.066$ with $p = 0.95$ over 163 forecasts. That
+0.013 (Table~\ref{tab:h1}), and hurt in the holdout, where it was $-0.065$ with $p = 0.95$ over 163 forecasts. That
 fails H1, although on matched days the rank correlation between the radar count and PortWatch went up from 0.14 to
-0.22. With transits down to a handful a day, last week's PortWatch mean was hard to beat, and the radar, still
-counting the ships PortWatch missed (H2), mostly added noise.
+0.22. With transits down to a handful a day, last week's PortWatch mean was hard to beat, and the radar, which may still have been counting ships that PortWatch missed (H2), seems mostly to have added noise.
 \slot{tables/h1.tex}{\input{tables/h1.tex}}
 
 \subsection{Do dark ships show up? (H2)}
@@ -288,7 +434,7 @@ block bootstrap, as registered, and with the second test of amendment A3, which 
 The unmatched share at the gate rose from 0.335 over 2019 to 2025 to 0.605 in 2026, on 121 days with detections,
 and none of the 2,000 bootstrap draws came close to that gap (Table~\ref{tab:h2}). Against Malacca the rise is larger
 still, 0.460, because the gate went up from 0.175 in 2025 while the Malacca share fell a little. On the average day of
-the war, more than half of what GFW's radar saw at the gate had no AIS track, so H2 holds under both tests.
+the war, more than half of what GFW's radar saw at the gate had no AIS track, so the data support H2 under both tests. An unmatched detection is not proof of a ship hiding, since jamming or a missed match would look the same, and GFW does not give a ship type without a match.
 \slot{tables/h2.tex}{\input{tables/h2.tex}}
 
 \subsection{Do prices react? (H3)}
@@ -310,14 +456,12 @@ such a result is the main finding.
 No test survives. The smallest Romano-Wolf $p$ in the holdout is 0.83, the lag-augmented $p$ values and the block
 permutation give the same answer, and the holdout estimates in Figure~\ref{fig:irf} sit on both sides of zero with
 bands far wider than in calibration (Table~\ref{tab:h3}). The OVX estimates at 10 and 20 days even have $t$ statistics
-above 2 with the wrong sign. By the rule we wrote down in advance this is the main finding of the paper, that in 2026 a flow surprise at the gate told us nothing about Brent, the Dated minus front spread, OVX, the petrol crack or tanker
-equities over the next month that the controls did not already carry.
+above 2 with the wrong sign. By the rule we wrote down in advance this is the main finding of the paper, that in 2026 we find no evidence that a flow surprise at the gate told us anything about Brent, the Dated minus front spread, OVX, the petrol crack or tanker equities over the next month that the controls did not already carry. An effect may still exist that one year of data cannot show. With the holdout standard errors, a single one-sided test at 5\% has an 80\% chance of finding a Brent move of about 0.3\% after one day but needs one of about 2.2\% after 20 days, before any correction for the other 19 tests. We would probably have missed anything smaller.
 
-Figure~\ref{fig:flow} shows why. The local level was fitted on seven years of steady traffic, where the drift variance $q$ came out
+Figure~\ref{fig:flow} suggests one reason. The local level was fitted on seven years of steady traffic, where the drift variance $q$ came out
 at $1.2 \times 10^{-5}$ against an image noise $h$ of 0.22, so when the count halved in March the filter took the rest
 of the year to follow it. On 55\% of image days from March to December the surprise was below $-1$, against 15\% in
-calibration (\ref{app:ll}), so it stopped being news about the next tanker and became a slow signal of the war itself, which Brent
-had taken in during the first days of March.
+calibration (\ref{app:ll}), so it probably stopped being news about the next tanker and became a slow signal of the war itself, which is what the arithmetic in Section~\ref{sec:theory} would lead us to expect, and Brent seems to have taken that in during the first days of March.
 \slot{tables/h3.tex}{\input{tables/h3.tex}}
 \slot{figures/irf.pdf}{\begin{figure}[tbp]\centering\includegraphics[width=\linewidth]{figures/irf.pdf}
   \caption{Local projection estimates of $\beta_h$ with 95\% Newey-West bands, calibration and holdout.}\label{fig:irf}\end{figure}}
@@ -332,7 +476,7 @@ The rule lost money. It traded 36 times in 2026 and was in the market on 178 of 
 $-0.170$, a Sharpe ratio of $-0.35$ and a largest drawdown of 0.566 in log terms, while buy and hold had a Sharpe ratio
 of 0.79 (Table~\ref{tab:h5}). With the surprise mostly below $-1$, the rule was long Brent on 77 to 86\% of days from
 March to June, right through the fall from \$118 to \$72, and with neither SPA test close to rejecting and a deflated Sharpe
-probability of 0.37, H5 fails as well.
+probability of 0.37, H5 fails as well. One losing year does not show that no rule on this count could work, only that this one did not.
 \slot{tables/h5.tex}{\input{tables/h5.tex}}
 
 \subsection{Petrol at the pump (H4)}
@@ -343,35 +487,48 @@ below the long-run relation.
 
 Both adjustment terms came out positive in 2026, 0.053 a week with the pump above its long-run relation and 0.215
 below it, so the pump price did not move back towards the relation we fitted on calibration at all, and the Wald test
-of equal speeds gives $p = 0.47$ over 50 weeks (Table~\ref{tab:h4}). That fits a year in which the RBOB crack
-averaged more than \$40 a barrel from May to August, against \$16.47 over 2019 to 2025, so in 2026 the refining
-margin, more than crude, set what Dutch drivers paid.
+of equal speeds gives $p = 0.47$ over 50 weeks (Table~\ref{tab:h4}). That would fit a year in which the RBOB crack averaged more than \$40 a barrel from May to August, against \$16.47 over 2019 to 2025, so the refining margin may have mattered more than crude for what Dutch drivers paid in 2026, though 50 weeks of data are too few to lean on.
 \slot{tables/h4.tex}{\input{tables/h4.tex}}
 
 \subsection{Robustness}
-The placebo and the variants agree with the main runs (Table~\ref{tab:robust}). At Malacca the count has no forecasting power for Hormuz transits or for prices, in calibration and in 2026 alike. Of all the variants the Sentinel-1A only index, which avoids the switch to 1C and
+The placebo and the variants broadly agree with the main runs (Table~\ref{tab:robust}). At Malacca we find no forecasting power for transits or for prices, in calibration or in 2026. Of all the variants the Sentinel-1A only index, which avoids the switch to 1C and
 1D, did best in calibration ($R^2 = 0.016$, $p = 0.002$), and it failed in 2026 the same way the main index did.
 Dropping roll days, swapping in the WTI curve up to April 2024 and the block permutation all leave H3 without a
-survivor, where one permutation $p$ of 20 below 0.05 in calibration is about what chance gives. The sup-Wald test finds
-no break in the calibration years. The AI2 detector gives the same answer as our own, and its index does no better than last week's PortWatch
+survivor, where one permutation $p$ of 20 below 0.05 in calibration is about what chance gives. The sup-Wald test finds no break in the calibration years \parencite{andrews1993}. The AI2 detector gives the same answer as our own, and its index does no better than last week's PortWatch
 mean in calibration ($R^2 = 0.000$, $p = 0.27$) or in 2026 ($R^2 = -0.018$, $p = 0.76$), and no H3 test survives
 with it in either sample (smallest Romano-Wolf $p$ 0.27 in calibration, 0.25 in 2026). It even does worse than CFAR in
-calibration, where our index passed H1 with $p = 0.013$, so the price tests do not fail because our detector is crude. The laptop
+calibration, where our index passed H1 with $p = 0.013$, so a crude detector seems an unlikely reason for the failed price tests. The laptop
 ran it over 435 of the 953 gate scenes and a Kaggle T4 did the rest, after first repeating five of the laptop's scenes
 and getting the same counts on each. Eleven scenes have no GRD product on the Planetary Computer and drop out.
 \slot{tables/robustness.tex}{\input{tables/robustness.tex}}
 
-\section{Outlook and risks}\label{sec:outlook}
-The strait was still closed at our cutoff, with PortWatch counting almost no tankers in December, so the radar's
-best use right now is to check the official and AIS based flow numbers and to count the dark traffic, which H2 shows
-is most of what still moves. We would not trade Brent on the count. A reopening could change that, because the first
-ships through would be news that AIS might miss and a radar pass would not, and for that case the filter needs a drift
-variance that can follow a break within days rather than months, fitted on breaks like 2026 and not on years of steady traffic.
+\section{Discussion and outlook}\label{sec:outlook}
+\subsection{How else could we read the null?}
+We think the likeliest reading is that the news was public before the radar passed over, but our data cannot rule out
+others. The filter may be to blame, since it was fitted on calm years and by our own arithmetic would take months to
+adapt, and a faster one might have found a price response in the first weeks of March. One year also gives little
+power at the longer horizons. Our count is a rough measure too, as it takes in any hull of 230 m or more, so a tanker at anchor
+and one under way look the same, and the gate is imaged about every four days in calibration and every two in 2026.
 
-The biggest risk to this reading is that the holdout is one year in one regime, so a null in 2026 says little about
-quieter years, where the calibration nowcast did work. Our detector also counts any hull of 230 m or more, so a tanker at anchor and
-one under way look the same, and the gate is imaged about every four days in calibration and every two in 2026, from
-three satellites. And GFW's matching changes over time, which is why amendment A3 tests the gate against Malacca.
+\textcite{bis2026} finds that energy prices tend to rise after negative shocks to Hormuz traffic. Our result can stand next to that one, because we only ask whether a free radar count tells a trader about the shock in time. A signal that anyone can download for free may also have little left to pay for \parencite{grossman1980}.
+
+\subsection{What would change our mind}
+The strait was still closed at our cutoff, with PortWatch counting almost no tankers in December, so the radar's
+best use right now may be to check the official and AIS based flow numbers and to follow the dark share. We would not
+trade Brent on the count. A reopening could change that, because the first ships through would be news that AIS might
+miss and a radar pass might not, and for that case the filter needs a drift variance that can follow a break within
+days rather than months, fitted on breaks like 2026 and not on years of steady traffic. If such a filter, registered
+in advance, moved Brent in the direction storage theory gives, we would take our conclusion back.
+
+\subsection{Limits}
+The biggest limit is that the holdout is one year in one regime, so a null in 2026 says little about quieter years,
+where the calibration nowcast did help a little. GFW's matching changes over time, which is why amendment A3 tests the
+gate against Malacca, and Malacca may itself have felt the war. We also left part of our plan undone. The
+pre-registration lists exploratory work with a two-factor model of the curve \parencite{schwartz2000}, Markov
+switching regimes \parencite{hamilton1989,kim1994}, quantile regressions \parencite{koenker1978}, boosted trees
+\parencite{friedman2001} with conformal intervals \parencite{vovk2005,angelopoulos2023} and a trading agent that
+learns by reinforcement \parencite{moody2001,sutton2018}. We report no results from any of it, and the regime model
+looks to us like the first one worth running.
 
 \appendix
 \section{Model, data and sources}
@@ -407,7 +564,7 @@ opened, and Table~\ref{tab:data} the raw files behind every number, with where a
 
 \subsection{Detector}\label{app:detector}
 The two listings below are the CFAR test at the heart of the C++ core, from \nolinkurl{cpp/src/cfar.cpp}, and the
-Romano-Wolf stepdown over the bootstrap draws, from \nolinkurl{cpp/src/inference.cpp}.
+Romano-Wolf stepdown over the bootstrap draws, from \nolinkurl{cpp/src/inference.cpp}. The draws come from the stationary bootstrap \parencite{politis1994}. The core also holds a smoother \parencite{rauch1965} and a particle filter \parencite{gordon1993} that we wrote while planning and that feed no result here. The Python side rests on NumPy \parencite{harris2020}, SciPy \parencite{virtanen2020}, pandas \parencite{mckinney2010}, statsmodels \parencite{seabold2010}, Matplotlib \parencite{hunter2007} and PyTorch \parencite{paszke2019}.
 \lstinputlisting[language=C++,firstline=89,lastline=101,firstnumber=89]{../cpp/src/cfar.cpp}
 
 
@@ -455,7 +612,7 @@ If the number of ships $y$ in an image were Poisson with mean $\mu$, the delta m
   \operatorname{Var}(\log y) \approx \Big(\frac{1}{\mu}\Big)^{2} \operatorname{Var}(y) = \frac{1}{\mu} .
 \end{equation}
 The gate averaged 8.82 detections an image day over 2019 to 2025, so counting noise alone would put the image noise
-near $1/8.82 = 0.11$. Maximum likelihood put $h$ at 0.22, about twice that. The counts are overdispersed because ships arrive in groups and the detector adds misses and false alarms of its own.
+near $1/8.82 = 0.11$. Maximum likelihood put $h$ at 0.22, about twice that. The counts are overdispersed, probably because ships arrive in groups and the detector adds misses and false alarms of its own.
 
 \subsection{The likelihood of the local level model}\label{app:ll}
 On the local level model the Kalman filter gives a one-step forecast for each image day, with an error $v_t$ and a variance $F_t$ that both depend on $q$ and $h$. Each $v_t$ is normal given the past, so the log-likelihood splits into one term per image day,
@@ -505,7 +662,6 @@ sources for this paper. The author also consulted these models for mathematical 
 throughout the research and writing process. Several LLMs helped the author correct grammatical and
 typographical errors and rewrite the LaTeX template from Overleaf to fit the manuscript.
 
-% Every verified entry is listed until the text cites what it uses. Delete this line then.
-\nocite{*}
+
 \printbibliography
 \end{document}
