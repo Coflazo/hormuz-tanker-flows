@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: If you use this code or its results, please cite the paper.
+title: Counting tankers through the Strait of Hormuz by radar during the 2026 closure
+type: software
+version: 1.1.2
+date-released: 2026-12-23
+license: MIT
+repository-code: https://github.com/Coflazo/hormuz-tanker-flows
+authors:
+  - family-names: Oflazoglu
+    given-names: Cagan
+    affiliation: Prometheus Capital
+keywords:
+  - Strait of Hormuz
+  - Sentinel-1
+  - synthetic aperture radar
+  - oil prices
+  - nowcasting
+  - local projections
+abstract: >-
+  Code, results and paper for a count of large ships in Sentinel-1 radar images of the Strait of Hormuz since 2017. We
+  turned the count into a daily flow index and tested it against tanker transits, Brent, the Dated Brent spread, OVX,
+  the petrol crack and tanker equities, with 2026 as the holdout. The radar saw ships that AIS tracking missed, but we
+  found no evidence that prices followed the count.
