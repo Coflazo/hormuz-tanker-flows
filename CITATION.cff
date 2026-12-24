@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: If you use this code or its results, please cite the paper.
 title: Counting tankers through the Strait of Hormuz by radar during the 2026 closure
 type: software
-version: 1.1.3
+version: 1.1.4
 doi: 10.5281/zenodo.25581370
 date-released: 2026-12-24
 license: MIT
